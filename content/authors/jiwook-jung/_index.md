@@ -26,5 +26,5 @@ education:
   courses: []
 superuser: false
 user_groups:
-  - Undergraduate
+  - Master
 ---

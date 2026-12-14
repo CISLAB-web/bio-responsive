@@ -2,13 +2,13 @@
 type: research
 title: Research
 date: 2025-08-25
-eyebrow: "CIS Lab · Dankook University - - "
+eyebrow: Computational Interactive System Lab · Dankook University
 intro: The **Computational Interactive System (CIS) Laboratory** at Dankook
   University conducts cutting-edge research in accessible AI
   technologies—covering **assistive robotics**, **sign language generation**,
   **computer vision**, and **generative models**—to enhance human–computer
   interaction and improve accessibility for people with disabilities.
-overview_image: research.png
+overview_image: lab-overview.svg
 areas_title: Our Focus
 areas:
   - title: Assistive Robotics
@@ -38,7 +38,7 @@ areas:
     goal: Dependable perception for interactive systems.
   - title: Generative Models
     tagline: Diffusion, GAN, and autoregressive modeling for controllable synthesis.
-    image: assistive.jpg
+    image: generative-denoising.svg
     topics:
       - Controllable sign-pose generation and animation
       - Structure-aware medical/skin imaging and augmentation

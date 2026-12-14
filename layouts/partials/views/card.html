@@ -22,6 +22,25 @@
 
 <div class="card-simple view-card">
 
+  {{ $resource := partial "blox-core/functions/get_featured_image.html" $item }}
+  {{ with $resource }}
+    {{/* CIS Lab 修改：主题原来用 Fill 裁成 16:9，论文插图会被裁掉；改为 Fit 完整显示（等比缩放，居中留白）。 */}}
+    {{ $image := . }}
+    {{ if ne .MediaType.SubType "gif" }}{{ $image = (.Fit "1200x675").Process "webp" }}{{ end }}
+    <a href="{{ $link }}" {{ $target | safeHTMLAttr }}>
+      <div class="img-hover-zoom card-img-fit">
+        <img src="{{ $image.RelPermalink }}" height="{{ $image.Height }}" width="{{ $image.Width }}"
+            class="article-banner" alt="{{ $item.Title }}" loading="lazy">
+      </div>
+    </a>
+  {{end}}
+
+  <div class="section-subheading article-title mb-1 mt-3">
+    <a href="{{ $link }}" {{ $target | safeHTMLAttr }}>{{ $item.Title }}</a>
+  </div>
+
+  {{/* CIS Lab 修改：作者 / 日期 / 会议放到标题下面（原主题放在图片上方） */}}
+  <div class="card-meta-below">
   {{ if eq $item.Type "event" }}
   <div class="article-metadata">
     {{ if $item.Params.authors }}
@@ -40,22 +59,6 @@
   {{ else }}
     {{ partial "page_metadata" (dict "page" $item "is_list" 1) }}
   {{ end }}
-
-  {{ $resource := partial "blox-core/functions/get_featured_image.html" $item }}
-  {{ with $resource }}
-    {{/* CIS Lab 修改：主题原来用 Fill 裁成 16:9，论文插图会被裁掉；改为 Fit 完整显示（等比缩放，居中留白）。 */}}
-    {{ $image := . }}
-    {{ if ne .MediaType.SubType "gif" }}{{ $image = (.Fit "1200x675").Process "webp" }}{{ end }}
-    <a href="{{ $link }}" {{ $target | safeHTMLAttr }}>
-      <div class="img-hover-zoom card-img-fit">
-        <img src="{{ $image.RelPermalink }}" height="{{ $image.Height }}" width="{{ $image.Width }}"
-            class="article-banner" alt="{{ $item.Title }}" loading="lazy">
-      </div>
-    </a>
-  {{end}}
-
-  <div class="section-subheading article-title mb-1 mt-3">
-    <a href="{{ $link }}" {{ $target | safeHTMLAttr }}>{{ $item.Title }}</a>
   </div>
 
   {{ with $summary }}

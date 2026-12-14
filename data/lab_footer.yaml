@@ -1,0 +1,21 @@
+# 页脚内容（CMS → Site settings → Footer 可编辑）
+lab_name: Computational Interactive System Lab
+lab_name_ko: 단국대학교 CIS 연구실
+tagline: Accessible AI for human–computer interaction — assistive robotics, sign language, and computer vision.
+address: Room 504 / 520, Engineering Building 2, Dankook University, 152 Jukjeon-ro, Suji-gu, Yongin-si, Gyeonggi-do 16890, Korea
+phone: +82-31-8005-3633
+email: younggch@dankook.ac.kr
+map:
+  latitude: 37.32044
+  longitude: 127.1262
+links:
+  - name: Research
+    url: research/
+  - name: Publications
+    url: publication/
+  - name: Projects
+    url: project/
+  - name: Members
+    url: people/
+  - name: Contact
+    url: contact/

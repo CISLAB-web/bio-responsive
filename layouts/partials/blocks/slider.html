@@ -1,0 +1,85 @@
+{{/* CIS Lab 覆盖版 Slider：
+     - 图片完整显示（object-fit: contain），四周用同一张图的模糊放大版填充，任何屏幕比例都不会裁掉人物；
+     - 高度随屏幕宽度自适应（约 16:9），design.slide_height 作为最大高度；
+     - 若某张幻灯片的 background.image.size 设为 cover，则仍按铺满裁剪显示。
+     其余参数（标题、文字、按钮、brightness、position、loop、interval）与原主题一致，CMS 无需改动。 */}}
+{{ $page := .wcPage }}
+{{ $block := .wcBlock }}
+{{ $hash_id := .wcIdentifier }}
+{{ $slide_count := len $block.content.slides }}
+{{ $max_h := $block.design.slide_height | default "760px" }}
+
+<style>
+  .cis-slide { position: relative; overflow: hidden; background: #0b1730;
+               height: max(300px, min(var(--slide-max, 760px), 82vh, 56.25vw)); }
+  .cis-slide.fullscreen { height: calc(100vh - 70px); }
+  .cis-slide .bg-blur { position: absolute; inset: -40px; background-size: cover; background-position: center;
+                        filter: blur(28px) brightness(.55); transform: scale(1.05); }
+  .cis-slide .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .cis-slide .bg-img.cover { object-fit: cover; }
+  .cis-slide .shade { position: absolute; inset: 0; }
+  .cis-slide .wg-hero { margin: 0 4.5rem; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
+  .cis-slide .hero-title { font-size: clamp(1.5rem, 3.6vw, 3rem); }
+  .cis-slide .hero-lead { font-size: clamp(.95rem, 1.6vw, 1.3rem); }
+  @media (max-width: 600px) {
+    .cis-slide .wg-hero { margin: 0 2.6rem; }
+    .cis-slide .btn-lg { padding: .4rem .9rem; font-size: .95rem; margin-top: .5rem !important; }
+  }
+</style>
+
+{{ if gt $slide_count 1 }}
+<ol class="carousel-indicators">
+  {{ range $index, $item := $block.content.slides }}
+  <li data-target="#{{$hash_id}}" data-slide-to="{{$index}}" {{if eq $index 0}}class="active"{{end}}></li>
+  {{ end }}
+</ol>
+{{ end }}
+
+<div class="carousel-inner">
+  {{ range $index, $item := $block.content.slides }}
+  {{ $bg := $item.background }}
+  {{ $img := false }}
+  {{ with $bg.image.filename }}
+    {{ $img = resources.Get (printf "media/%s" .) }}
+    {{ if not $img }}{{ errorf "Couldn't find `%s` in the `assets/media/` folder - please add it." . }}{{ end }}
+  {{ end }}
+  {{ $style := printf "--slide-max: %s;" $max_h }}
+  {{ with $bg.color }}{{ $style = printf "%s background-color: %s;" $style . }}{{ end }}
+  {{ if and $bg.gradient_start $bg.gradient_end }}
+    {{ $style = printf "%s background-image: linear-gradient(%sdeg, %s, %s);" $style (string ($bg.gradient_angle | default "90")) $bg.gradient_start $bg.gradient_end }}
+  {{ end }}
+
+  <div class="carousel-item cis-slide{{if eq $index 0}} active{{end}}{{with $block.design.is_fullscreen}} fullscreen{{end}}" style="{{ $style | safeCSS }}">
+    {{ with $img }}
+      {{ $src := . }}{{ if gt .Width 2400 }}{{ $src = .Resize "2400x" }}{{ end }}
+      <div class="bg-blur" style="background-image: url('{{ ($src.Resize "480x").RelPermalink }}');"></div>
+      <img class="bg-img{{ if eq $bg.image.size "cover" }} cover{{ end }}" src="{{ $src.RelPermalink }}" alt="" style="object-position: {{ $bg.image.position | default "center" | safeCSS }};">
+      {{ with $bg.image.filters.brightness }}
+      <div class="shade" style="background: rgba(0,0,0,{{ sub 1 (float .) | math.Max 0 }});"></div>
+      {{ end }}
+    {{ end }}
+    <div class="position-absolute d-flex w-100 h-100 justify-content-center align-items-center">
+      <div class="wg-hero dark container" style="text-align: {{ $item.align | default "left" }};">
+        <h1 class="hero-title">{{ with $item.title }}{{ . | markdownify | emojify }}{{ end }}</h1>
+        {{ with $item.content }}
+        <p class="hero-lead" style="{{ if eq $item.align "center" }}margin: 0 auto;{{ else if eq $item.align "right" }}margin-left: auto; margin-right: 0;{{ end }}">{{ . | emojify | $page.RenderString }}</p>
+        {{ end }}
+        {{ if $item.link.url }}
+          {{ $pack := $item.link.icon_pack | default "fas" }}
+          {{ $pack_prefix := $pack }}
+          {{ if in (slice "fab" "fas" "far" "fal") $pack }}{{ $pack_prefix = "fa" }}{{ end }}
+          <p><a href="{{ $item.link.url }}" class="btn btn-light btn-lg mt-3">
+            {{- with $item.link.icon -}}<i class="{{ $pack }} {{ $pack_prefix }}-{{ . }}" style="padding-right: 10px;"></i>{{- end -}}
+            {{- $item.link.text | emojify | markdownify | safeHTML -}}
+          </a></p>
+        {{ end }}
+      </div>
+    </div>
+  </div>
+  {{ end }}
+</div>
+
+{{ if gt $slide_count 1 }}
+<a class="carousel-control-prev" href="#{{$hash_id}}" data-slide="prev"><span class="carousel-control-prev-icon"></span><span class="sr-only">Previous</span></a>
+<a class="carousel-control-next" href="#{{$hash_id}}" data-slide="next"><span class="carousel-control-next-icon"></span><span class="sr-only">Next</span></a>
+{{ end }}

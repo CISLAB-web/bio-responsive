@@ -7,9 +7,28 @@
 
 {{ partial "lab_editorial_css.html" . }}
 <style>
-  .rs-fig { margin: 36px 0 0; }
-  .rs-fig img { display: block; width: 100%; max-width: 520px; height: auto; border-radius: 2px; }
-  .rs-fig figcaption { font-size: .86rem; color: var(--ed-muted); margin-top: 8px; }
+  /* 顶部深色横幅：标题 + 介绍 + 右侧技术插图；底部是研究方向索引 */
+  .rs-band { background-color: #0b1730; color: #e8eef8;
+             background-image: linear-gradient(rgba(127,167,217,.07) 1px, transparent 1px),
+                               linear-gradient(90deg, rgba(127,167,217,.07) 1px, transparent 1px);
+             background-size: 32px 32px; border-bottom: 1px solid #1d2d4d; }
+  .rs-band-in { max-width: 960px; margin: 0 auto; padding: 64px 20px 0; }
+  .rs-band-top { display: grid; grid-template-columns: 1fr 400px; gap: 48px; align-items: center; }
+  .rs-kicker { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; color: #7fb4ea; margin-bottom: 14px; }
+  .rs-band h1 { font-family: var(--ed-serif); font-weight: 600; font-size: 3rem; line-height: 1.1; color: #fff; margin: 0 0 20px; }
+  .rs-band .ed-lede { color: #b8c6dc; max-width: none; font-size: 1.08rem; }
+  .rs-band .ed-lede strong { color: #fff; }
+  .rs-band-fig { margin: 0; }
+  .rs-band-fig img { display: block; width: 100%; height: auto; }
+  .rs-index { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 48px; border-top: 1px solid #2a3d63; }
+  .rs-index a { display: block; padding: 18px 16px 22px; color: #e8eef8; text-decoration: none; border-left: 1px solid #2a3d63; transition: background-color .15s; }
+  .rs-index a:first-child { border-left: 0; padding-left: 0; }
+  .rs-index a:hover { background-color: rgba(127,180,234,.08); }
+  .rs-index .n { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .75rem; color: #7fb4ea; }
+  .rs-index .t { display: block; font-family: var(--ed-serif); font-size: 1.02rem; font-weight: 600; line-height: 1.3; margin: 6px 0 6px; }
+  .rs-index .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .8rem; line-height: 1.45; color: #93a3bd; }
+  .ed.rs-body { padding-top: 8px; }
+  .ed.rs-body > h2:first-of-type { margin-top: 48px; }
   .rs-area { display: grid; grid-template-columns: 300px 1fr; gap: 32px; padding: 32px 0; border-bottom: 1px solid var(--ed-rule); scroll-margin-top: 90px; }
   .rs-area .img { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
   .rs-area .img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2px; }
@@ -27,25 +46,42 @@
   .rs-lb::backdrop { background: rgba(0,0,0,.82); }
   .rs-lb img { max-width: 92vw; max-height: 84vh; display: block; background: #fff; }
   .rs-lb p { color: #fff; text-align: center; margin: 10px 0 0; }
+  @media (max-width: 860px) {
+    .rs-band-top { grid-template-columns: 1fr; gap: 24px; }
+    .rs-band-fig { max-width: 420px; }
+    .rs-index { grid-template-columns: 1fr 1fr; }
+    .rs-index a, .rs-index a:first-child { border-left: 0; padding-left: 0; border-bottom: 1px solid #2a3d63; }
+  }
   @media (max-width: 760px) {
+    .rs-band-in { padding-top: 40px; } .rs-band h1 { font-size: 2.2rem; }
     .rs-area { grid-template-columns: 1fr; gap: 16px; }
     .rs-eq { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   }
 </style>
 
-<article class="ed">
-  <header>
-    <h1>{{ .Title }}</h1>
-    {{ with .Params.intro }}<div class="ed-lede">{{ . | markdownify }}</div>{{ end }}
+<header class="rs-band">
+  <div class="rs-band-in">
+    <div class="rs-band-top">
+      <div>
+        {{ with .Params.eyebrow }}<div class="rs-kicker">{{ . }}</div>{{ end }}
+        <h1>{{ .Title }}</h1>
+        {{ with .Params.intro }}<div class="ed-lede">{{ . | markdownify }}</div>{{ end }}
+      </div>
+      {{ with .Params.overview_image }}{{ with partial "rs-img" (dict "page" $page "name" .) }}
+      <figure class="rs-band-fig"><img src="{{ .src }}" alt="" loading="eager"></figure>
+      {{ end }}{{ end }}
+    </div>
     {{ with .Params.areas }}
-    <nav class="ed-toc" aria-label="Research areas">
-      {{ range $i, $a := . }}{{ if $i }}<span>|</span>{{ end }}<a href="#{{ $a.title | anchorize }}">{{ $a.title }}</a>{{ end }}
+    <nav class="rs-index" aria-label="Research areas">
+      {{ range $i, $a := . }}
+      <a href="#{{ $a.title | anchorize }}"><span class="n">{{ printf "%02d" (add $i 1) }}</span><span class="t">{{ $a.title }}</span>{{ with $a.tagline }}<span class="d">{{ . | plainify }}</span>{{ end }}</a>
+      {{ end }}
     </nav>
     {{ end }}
-    {{ with .Params.overview_image }}{{ with partial "rs-img" (dict "page" $page "name" .) }}
-    <figure class="rs-fig"><img src="{{ .src }}" alt="Overview of research platforms" loading="eager"></figure>
-    {{ end }}{{ end }}
-  </header>
+  </div>
+</header>
+
+<article class="ed rs-body">
 
   {{ with .Content }}<div class="article-style">{{ . }}</div>{{ end }}
 

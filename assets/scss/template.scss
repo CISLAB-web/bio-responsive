@@ -24,3 +24,7 @@
   max-height: 100%;
   object-fit: contain;
 }
+
+// CIS Lab: 卡片里标题下方的作者 / 日期 / 会议
+.view-card .card-meta-below { margin: .15rem 0 .7rem; }
+.view-card .card-meta-below .article-metadata { margin-bottom: 0; }

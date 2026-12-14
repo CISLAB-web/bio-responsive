@@ -1050,9 +1050,9 @@ collections:
         - {label: Page Type, name: type, widget: hidden, default: research}
         - {label: Title, name: title, widget: string}
         - {label: Date, name: date, widget: datetime, required: false}
-        - {label: Eyebrow (标题上方小字), name: eyebrow, widget: string, required: false}
+        - {label: Kicker (标题上方的小字，等宽字体), name: eyebrow, widget: string, required: false}
         - {label: Intro (介绍), name: intro, widget: markdown, modes: [raw, rich_text], required: false}
-        - &research_img {label: Overview image (右侧大图), name: overview_image, widget: image, required: false, media_folder: '', public_folder: '', hint: '新上传的图片会放到 content/research/；research/xxx.png 指 assets/media/research/xxx.png'}
+        - {label: Header illustration (顶部深色横幅右侧插图), name: overview_image, widget: image, required: false, media_folder: '', public_folder: '', hint: '显示在深蓝色背景上，建议使用透明背景的 SVG/PNG（当前为 lab-overview.svg）。新上传的图片放在 content/research/'}
         - {label: Areas section title, name: areas_title, widget: string, required: false, default: Our Focus}
         - label: Research areas (研究方向)
           name: areas
@@ -1061,7 +1061,7 @@ collections:
           required: false
           fields:
             - {label: Title, name: title, widget: string}
-            - {label: Tagline (一句话简介), name: tagline, widget: string, required: false}
+            - {label: Tagline (一句话简介，也显示在顶部索引里), name: tagline, widget: string, required: false}
             - {label: Image (支持 GIF), name: image, widget: image, required: false, media_folder: '', public_folder: ''}
             - {label: Topics (要点), name: topics, widget: list, required: false}
             - {label: Goal, name: goal, widget: string, required: false}
@@ -1098,6 +1098,38 @@ collections:
       file: content/professor/index.md
       format: yaml-frontmatter
       fields: *landing_fields
+
+# Site settings: footer (data/lab_footer.yaml → layouts/partials/site_footer.html)
+- name: settings
+  label: Site settings
+  editor:
+    preview: false
+  files:
+    - label: Footer (页脚)
+      name: footer
+      file: data/lab_footer.yaml
+      format: yaml
+      fields:
+        - {label: Lab name, name: lab_name, widget: string}
+        - {label: Lab name (Korean), name: lab_name_ko, widget: string, required: false}
+        - {label: Tagline (一句话介绍), name: tagline, widget: text, required: false}
+        - {label: Address, name: address, widget: text, required: false}
+        - {label: Phone, name: phone, widget: string, required: false}
+        - {label: Email, name: email, widget: string, required: false}
+        - label: Map location
+          name: map
+          widget: object
+          collapsed: true
+          fields:
+            - {label: Latitude, name: latitude, widget: number, value_type: float}
+            - {label: Longitude, name: longitude, widget: number, value_type: float}
+        - label: Links (Explore 栏)
+          name: links
+          widget: list
+          summary: '{{fields.name}}'
+          fields:
+            - {label: Name, name: name, widget: string}
+            - {label: URL (站内路径如 research/ 或完整网址), name: url, widget: string}
 
 #local_backend: true
 local_backend:

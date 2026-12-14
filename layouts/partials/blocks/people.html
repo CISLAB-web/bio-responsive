@@ -1,0 +1,99 @@
+{{/* CIS Lab 覆盖版 People 区块：
+     原主题用 col-sm-auto，每行人数随名字/简介长度变化，看起来很乱；
+     这里改为固定列数的网格（桌面 4 列 / 平板 3 列 / 手机 2 列），Alumni 组用更紧凑的 6 列。
+     参数与原主题一致（user_groups / sort_by / sort_ascending / show_role / show_interests / show_social），CMS 无需改动。 */}}
+{{ $page := .wcPage }}
+{{ $block := .wcBlock }}
+{{ $show_social := $block.design.show_social | default false }}
+{{ $show_interests := $block.design.show_interests | default true }}
+{{ $show_organizations := $block.design.show_organizations | default false }}
+{{ $show_role := $block.design.show_role | default true }}
+{{ $compact_groups := $block.design.compact_groups | default (slice "Alumni") }}
+
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+  .pp { max-width: 1040px; margin: 0 auto; text-align: center; }
+  .pp-title { font-family: "Source Serif 4", Georgia, serif; font-size: 2.4rem; font-weight: 600; margin: 0 0 8px; }
+  .pp-intro { color: #5f6368; margin-bottom: 8px; }
+  body.dark .pp-intro { color: #a0a4a8; }
+  .pp-group { margin-top: 64px; }
+  .pp-group:first-of-type { margin-top: 40px; }
+  /* 分组标题：左对齐 + 下方一段粗的强调色短线 */
+  .pp-group h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 1.5rem; font-weight: 600; margin: 0 0 32px;
+                 display: flex; align-items: baseline; justify-content: flex-start; gap: 10px;
+                 position: relative; padding-bottom: 14px; }
+  .pp-group h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 4px; border-radius: 2px; background: #0b3a7e; }
+  body.dark .pp-group h2::after { background: #9db9e8; }
+  .pp-group h2 small { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; font-weight: 400; opacity: .55; }
+  /* 每行固定最多 N 个、卡片宽度一致；不满一行时整行居中 */
+  .pp-grid { --cols: 4; --gap: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 36px var(--gap); }
+  .pp-grid > .pp-card { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
+  .pp-card { text-align: center; }
+  .pp-card .av { display: block; width: 136px; height: 136px; margin: 0 auto 14px; border-radius: 50%; overflow: hidden;
+                 background: #eef1f5; }
+  body.dark .pp-card .av { background: #2a2e34; }
+  .pp-card .av img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+  .pp-card a.av:hover img { transform: scale(1.04); }
+  .pp-card .av .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+                     font-family: "Source Serif 4", Georgia, serif; font-size: 2.6rem; color: #9aa3ad; }
+  .pp-name { font-size: 1.02rem; font-weight: 600; margin: 0; line-height: 1.35; }
+  .pp-name a { color: inherit; text-decoration: none; }
+  .pp-name a:hover { text-decoration: underline; }
+  .pp-role, .pp-org { font-size: .86rem; opacity: .7; margin: 3px 0 0; line-height: 1.4; }
+  .pp-int { font-size: .8rem; opacity: .6; margin: 6px 0 0; line-height: 1.45;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pp-card .network-icon { justify-content: center; margin: 8px 0 0; padding: 0; }
+  .pp-card .network-icon li { margin: 0 4px; }
+  .pp-card .network-icon .big-icon { font-size: 1rem; }
+  /* 紧凑组（Alumni）：6 列、小头像、只显示姓名 */
+  .pp-grid.compact { --cols: 6; --gap: 18px; row-gap: 24px; }
+  .pp-grid.compact .av { width: 88px; height: 88px; margin-bottom: 10px; }
+  .pp-grid.compact .pp-name { font-size: .92rem; font-weight: 500; }
+  @media (max-width: 991px) { .pp-grid { --cols: 3; } .pp-grid.compact { --cols: 4; } }
+  @media (max-width: 575px) {
+    .pp-grid { --cols: 2; --gap: 16px; row-gap: 28px; }
+    .pp-grid.compact { --cols: 3; }
+    .pp-card .av { width: 112px; height: 112px; } .pp-grid.compact .av { width: 72px; height: 72px; }
+    .pp-title { font-size: 1.9rem; }
+  }
+</style>
+
+<div class="pp">
+  {{ with $block.content.title }}<h1 class="pp-title">{{ . | markdownify | emojify }}</h1>{{ end }}
+  {{ with $block.content.subtitle }}<p class="pp-intro">{{ . | markdownify | emojify }}</p>{{ end }}
+  {{ with $block.content.text }}<div class="pp-intro">{{ . | emojify | $page.RenderString }}</div>{{ end }}
+
+  {{ range $group := $block.content.user_groups }}
+    {{ $query := where (where site.Pages "Section" "authors") ".Params.user_groups" "intersect" (slice $group) }}
+    {{ $sort_by := partial "blox-core/functions/get_sort_by_parameter" ($block.content.sort_by | default "Params.last_name") }}
+    {{ $query = sort $query $sort_by (cond ($block.content.sort_ascending | default true) "asc" "desc") }}
+    {{ $compact := in $compact_groups $group }}
+
+    {{ with $query }}
+    <section class="pp-group">
+      {{ if gt (len $block.content.user_groups) 1 }}<h2>{{ $group | markdownify }} <small>{{ len $query }}</small></h2>{{ end }}
+      <div class="pp-grid{{ if $compact }} compact{{ end }}">
+        {{ range $query }}
+          {{ $link := "" }}
+          {{ with site.GetPage (printf "/authors/%s" (path.Base .File.Dir)) }}{{ $link = .RelPermalink }}{{ end }}
+          {{ $avatar := (.Resources.ByType "image").GetMatch "*avatar*" }}
+          {{ $name := trim .Title " " | replaceRE `\s+` " " }}
+          <div class="pp-card">
+            {{ if $link }}<a class="av" href="{{ $link }}">{{ else }}<span class="av">{{ end }}
+              {{ with $avatar }}<img src="{{ (.Fill "280x280 Center").RelPermalink }}" alt="{{ $name }}" loading="lazy" width="140" height="140">
+              {{ else }}<span class="ph">{{ substr $name 0 1 }}</span>{{ end }}
+            {{ if $link }}</a>{{ else }}</span>{{ end }}
+            <p class="pp-name">{{ with $link }}<a href="{{ . }}">{{ end }}{{ $name }}{{ if $link }}</a>{{ end }}</p>
+            {{ if not $compact }}
+              {{ if and $show_organizations .Params.organizations }}{{ range .Params.organizations }}<p class="pp-org">{{ .name }}</p>{{ end }}{{ end }}
+              {{ if and $show_role .Params.role }}<p class="pp-role">{{ .Params.role | markdownify | emojify }}</p>{{ end }}
+              {{ if and $show_interests .Params.interests }}<p class="pp-int">{{ delimit .Params.interests ", " | markdownify | emojify }}</p>{{ end }}
+              {{ if $show_social }}{{ partial "social_links" . }}{{ end }}
+            {{ end }}
+          </div>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+  {{ end }}
+</div>

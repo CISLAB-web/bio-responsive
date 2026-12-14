@@ -33,7 +33,7 @@ education:
   courses: []
 email: ""
 user_groups:
-  - Undergraduate
+  - Master
 last_name: Wu
 first_name: Alice
 ---
