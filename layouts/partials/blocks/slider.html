@@ -40,7 +40,7 @@
   {{ $bg := $item.background }}
   {{ $img := false }}
   {{ with $bg.image.filename }}
-    {{ $img = resources.Get (printf "media/%s" .) }}
+    {{ $img = partial "lab_auto_orient.html" (resources.Get (printf "media/%s" .)) }}
     {{ if not $img }}{{ errorf "Couldn't find `%s` in the `assets/media/` folder - please add it." . }}{{ end }}
   {{ end }}
   {{ $style := printf "--slide-max: %s;" $max_h }}

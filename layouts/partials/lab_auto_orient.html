@@ -1,0 +1,9 @@
+{{/* 输入一个图片资源，如果是 JPEG 且 EXIF 方向不是 1（手机竖拍等），返回按方向旋转后的图片；否则原样返回。 */}}
+{{ $img := . }}
+{{ if and $img (eq $img.MediaType.SubType "jpeg") }}
+  {{ with $img.Exif }}
+    {{ $o := .Tags.Orientation | default 1 }}
+    {{ if gt (int $o) 1 }}{{ $img = $img.Filter images.AutoOrient }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ return $img }}

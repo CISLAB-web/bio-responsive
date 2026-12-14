@@ -24,11 +24,17 @@
 
   {{ $resource := partial "blox-core/functions/get_featured_image.html" $item }}
   {{ with $resource }}
-    {{/* CIS Lab 修改：主题原来用 Fill 裁成 16:9，论文插图会被裁掉；改为 Fit 完整显示（等比缩放，居中留白）。 */}}
+    {{/* CIS Lab 修改：
+         - 论文（publication）：插图完整显示（Fit，等比缩放、居中留白），避免裁掉图表；
+         - 新闻等其他内容：横向 16:9 铺满（Fill 裁剪），按 CMS 中的“이미지 초점 위치”(focal_point) 取景，默认 Smart 自动。 */}}
+    {{ $fit := eq $item.Type "publication" }}
+    {{ $anchor := $item.Params.image.focal_point | default "Smart" }}
     {{ $image := . }}
-    {{ if ne .MediaType.SubType "gif" }}{{ $image = (.Fit "1200x675").Process "webp" }}{{ end }}
+    {{ if ne .MediaType.SubType "gif" }}
+      {{ if $fit }}{{ $image = (.Fit "1200x675").Process "webp" }}{{ else }}{{ $image = (.Fill (printf "1200x675 %s webp" $anchor)) }}{{ end }}
+    {{ end }}
     <a href="{{ $link }}" {{ $target | safeHTMLAttr }}>
-      <div class="img-hover-zoom card-img-fit">
+      <div class="img-hover-zoom {{ if $fit }}card-img-fit{{ else }}card-img-cover{{ end }}">
         <img src="{{ $image.RelPermalink }}" height="{{ $image.Height }}" width="{{ $image.Width }}"
             class="article-banner" alt="{{ $item.Title }}" loading="lazy">
       </div>

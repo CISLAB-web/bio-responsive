@@ -139,6 +139,7 @@
   {{- $r := .page.Resources.GetMatch $name -}}
   {{- if not $r }}{{ $r = resources.Get (path.Join "media" $name) }}{{ end -}}
   {{- $out := false -}}
+  {{- $r = partial "lab_auto_orient.html" $r -}}
   {{- with $r -}}
     {{- $src := .RelPermalink -}}
     {{- if and (in (slice "jpeg" "png") .MediaType.SubType) (gt .Width 1400) -}}

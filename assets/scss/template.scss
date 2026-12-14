@@ -28,3 +28,7 @@
 // CIS Lab: 卡片里标题下方的作者 / 日期 / 会议
 .view-card .card-meta-below { margin: .15rem 0 .7rem; }
 .view-card .card-meta-below .article-metadata { margin-bottom: 0; }
+
+// CIS Lab: 新闻等卡片的封面图 —— 16:9 横向铺满（配合 layouts/partials/views/card.html 的 Fill）
+.view-card .card-img-cover { aspect-ratio: 16 / 9; overflow: hidden; background: #e9edf2; }
+.view-card .card-img-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }

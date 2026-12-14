@@ -1,0 +1,11 @@
+{{/* CIS Lab 覆盖：在主题原有逻辑基础上，自动按照照片的 EXIF 方向信息旋转（手机竖拍的照片不会再横着显示）。 */}}
+{{/* Inputs: page context    Output: image resource, or nil if not found */}}
+{{/* 查找顺序：1. 文件夹内 *featured*  2. 文件夹内 .Params.image.filename  3. assets/media/ 下的 .Params.image.filename */}}
+{{ $resource := (.Resources.ByType "image").GetMatch "*featured*" }}
+{{ if eq $resource nil }}
+  {{ $filename := .Params.image.filename }}
+  {{ $resource = (.Resources.ByType "image").GetMatch $filename }}
+  {{ if eq $resource nil }}{{ $resource = resources.GetMatch (path.Join "media" $filename) }}{{ end }}
+{{ end }}
+{{ $resource = partial "lab_auto_orient.html" $resource }}
+{{ return $resource }}

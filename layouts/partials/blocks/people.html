@@ -76,7 +76,7 @@
         {{ range $query }}
           {{ $link := "" }}
           {{ with site.GetPage (printf "/authors/%s" (path.Base .File.Dir)) }}{{ $link = .RelPermalink }}{{ end }}
-          {{ $avatar := (.Resources.ByType "image").GetMatch "*avatar*" }}
+          {{ $avatar := partial "lab_auto_orient.html" ((.Resources.ByType "image").GetMatch "*avatar*") }}
           {{ $name := trim .Title " " | replaceRE `\s+` " " }}
           <div class="pp-card">
             {{ if $link }}<a class="av" href="{{ $link }}">{{ else }}<span class="av">{{ end }}
