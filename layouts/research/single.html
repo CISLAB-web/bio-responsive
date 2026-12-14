@@ -7,26 +7,34 @@
 
 {{ partial "lab_editorial_css.html" . }}
 <style>
-  /* 顶部深色横幅：标题 + 介绍 + 右侧技术插图；底部是研究方向索引 */
-  .rs-band { background-color: #0b1730; color: #e8eef8;
-             background-image: linear-gradient(rgba(127,167,217,.07) 1px, transparent 1px),
-                               linear-gradient(90deg, rgba(127,167,217,.07) 1px, transparent 1px);
-             background-size: 32px 32px; border-bottom: 1px solid #1d2d4d; }
+  /* 顶部浅色横幅：标题 + 介绍 + 右侧技术插图；底部是研究方向索引（浅灰蓝底 + 极淡网格，与全站浅色风格一致） */
+  .rs-band { background-color: #f4f6f9; color: #1b1b1b;
+             background-image: linear-gradient(rgba(11,58,126,.045) 1px, transparent 1px),
+                               linear-gradient(90deg, rgba(11,58,126,.045) 1px, transparent 1px);
+             background-size: 32px 32px; border-bottom: 1px solid #e3e8ef; }
+  body.dark .rs-band { background-color: #1c2026; color: #e6e6e6; border-bottom-color: #2c323a;
+             background-image: linear-gradient(rgba(157,185,232,.05) 1px, transparent 1px),
+                               linear-gradient(90deg, rgba(157,185,232,.05) 1px, transparent 1px); }
   .rs-band-in { max-width: 960px; margin: 0 auto; padding: 64px 20px 0; }
   .rs-band-top { display: grid; grid-template-columns: 1fr 400px; gap: 48px; align-items: center; }
-  .rs-kicker { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; color: #7fb4ea; margin-bottom: 14px; }
-  .rs-band h1 { font-family: var(--ed-serif); font-weight: 600; font-size: 3rem; line-height: 1.1; color: #fff; margin: 0 0 20px; }
-  .rs-band .ed-lede { color: #b8c6dc; max-width: none; font-size: 1.08rem; }
-  .rs-band .ed-lede strong { color: #fff; }
+  .rs-kicker { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; color: #0b3a7e; margin-bottom: 14px; }
+  body.dark .rs-kicker { color: #9db9e8; }
+  .rs-band h1 { font-family: var(--ed-serif); font-weight: 600; font-size: 3rem; line-height: 1.1; color: inherit; margin: 0 0 20px; }
+  .rs-band .ed-lede { color: #4b5563; max-width: none; font-size: 1.08rem; }
+  .rs-band .ed-lede strong { color: #1b1b1b; }
+  body.dark .rs-band .ed-lede { color: #a0a4a8; } body.dark .rs-band .ed-lede strong { color: #e6e6e6; }
+  body.dark .rs-band-fig img { filter: invert(.88) hue-rotate(180deg); }
   .rs-band-fig { margin: 0; }
   .rs-band-fig img { display: block; width: 100%; height: auto; }
-  .rs-index { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 48px; border-top: 1px solid #2a3d63; }
-  .rs-index a { display: block; padding: 18px 16px 22px; color: #e8eef8; text-decoration: none; border-left: 1px solid #2a3d63; transition: background-color .15s; }
+  .rs-index { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 48px; border-top: 1px solid #dfe5ee; }
+  .rs-index a { display: block; padding: 18px 16px 22px; color: inherit; text-decoration: none; border-left: 1px solid #dfe5ee; transition: background-color .15s; }
+  body.dark .rs-index, body.dark .rs-index a { border-color: #2c323a; }
   .rs-index a:first-child { border-left: 0; padding-left: 0; }
-  .rs-index a:hover { background-color: rgba(127,180,234,.08); }
-  .rs-index .n { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .75rem; color: #7fb4ea; }
+  .rs-index a:hover { background-color: rgba(11,58,126,.05); }
+  .rs-index .n { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .75rem; color: #0b3a7e; }
+  body.dark .rs-index .n { color: #9db9e8; }
   .rs-index .t { display: block; font-family: var(--ed-serif); font-size: 1.02rem; font-weight: 600; line-height: 1.3; margin: 6px 0 6px; }
-  .rs-index .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .8rem; line-height: 1.45; color: #93a3bd; }
+  .rs-index .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .8rem; line-height: 1.45; color: #6b7280; }
   .ed.rs-body { padding-top: 8px; }
   .ed.rs-body > h2:first-of-type { margin-top: 48px; }
   .rs-area { display: grid; grid-template-columns: 300px 1fr; gap: 32px; padding: 32px 0; border-bottom: 1px solid var(--ed-rule); scroll-margin-top: 90px; }
@@ -50,7 +58,7 @@
     .rs-band-top { grid-template-columns: 1fr; gap: 24px; }
     .rs-band-fig { max-width: 420px; }
     .rs-index { grid-template-columns: 1fr 1fr; }
-    .rs-index a, .rs-index a:first-child { border-left: 0; padding-left: 0; border-bottom: 1px solid #2a3d63; }
+    .rs-index a, .rs-index a:first-child { border-left: 0; padding-left: 0; border-bottom: 1px solid #dfe5ee; }
   }
   @media (max-width: 760px) {
     .rs-band-in { padding-top: 40px; } .rs-band h1 { font-size: 2.2rem; }
@@ -141,11 +149,13 @@
   {{- $out := false -}}
   {{- $r = partial "lab_auto_orient.html" $r -}}
   {{- with $r -}}
-    {{- $src := .RelPermalink -}}
+    {{- /* 文件名带上内容哈希（fingerprint）：图片内容一改，地址就变，浏览器不会继续显示旧的缓存图片 */ -}}
+    {{- $orig := . | fingerprint "md5" -}}
+    {{- $src := $orig.RelPermalink -}}
     {{- if and (in (slice "jpeg" "png") .MediaType.SubType) (gt .Width 1400) -}}
       {{- $src = (.Resize "1400x webp q85").RelPermalink -}}
     {{- end -}}
-    {{- $out = dict "src" $src "full" .RelPermalink -}}
+    {{- $out = dict "src" $src "full" $orig.RelPermalink -}}
   {{- end -}}
   {{- return $out -}}
 {{- end -}}

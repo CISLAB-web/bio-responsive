@@ -1581,7 +1581,7 @@ collections:
     - label: 페이지 제목
       name: title
       widget: string
-      hint: '상단 남색 배너에 크게 표시됩니다 (예: Research).'
+      hint: '상단 배너에 크게 표시됩니다 (예: Research).'
     - label: 날짜
       name: date
       widget: datetime
@@ -1605,7 +1605,7 @@ collections:
       required: false
       media_folder: ''
       public_folder: ''
-      hint: '상단 남색 배너 오른쪽에 표시됩니다. 배경이 어두운 남색이므로 투명 배경의 SVG / PNG를 권장합니다 (현재: lab-overview.svg). 새로 올린 이미지는 content/research/ 폴더에 저장됩니다.'
+      hint: '상단 배너 오른쪽에 표시됩니다. 배너 배경이 연한 회청색이므로 투명 배경의 SVG / PNG를 권장합니다 (현재: lab-overview.svg). 새로 올린 이미지는 content/research/ 폴더에 저장됩니다.'
     - label: 연구 분야 섹션 제목
       name: areas_title
       widget: string
@@ -1621,7 +1621,7 @@ collections:
       - label: 페이지 제목
         name: title
         widget: string
-        hint: '상단 남색 배너에 크게 표시됩니다 (예: Research).'
+        hint: '상단 배너에 크게 표시됩니다 (예: Research).'
       - label: 한 줄 소개
         name: tagline
         widget: string

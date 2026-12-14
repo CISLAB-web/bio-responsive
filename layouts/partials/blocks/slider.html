@@ -51,7 +51,7 @@
 
   <div class="carousel-item cis-slide{{if eq $index 0}} active{{end}}{{with $block.design.is_fullscreen}} fullscreen{{end}}" style="{{ $style | safeCSS }}">
     {{ with $img }}
-      {{ $src := . }}{{ if gt .Width 2400 }}{{ $src = .Resize "2400x" }}{{ end }}
+      {{ $src := . | fingerprint "md5" }}{{ if gt .Width 2400 }}{{ $src = .Resize "2400x" }}{{ end }}
       <div class="bg-blur" style="background-image: url('{{ ($src.Resize "480x").RelPermalink }}');"></div>
       <img class="bg-img{{ if eq $bg.image.size "cover" }} cover{{ end }}" src="{{ $src.RelPermalink }}" alt="" style="object-position: {{ $bg.image.position | default "center" | safeCSS }};">
       {{ with $bg.image.filters.brightness }}

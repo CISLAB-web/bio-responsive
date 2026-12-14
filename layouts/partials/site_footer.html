@@ -6,33 +6,43 @@
 {{ $bbox := printf "%.5f,%.5f,%.5f,%.5f" (sub $lon $d) (sub $lat (mul $d 0.6)) (add $lon $d) (add $lat (mul $d 0.6)) }}
 
 <style>
-  .cis-footer { background: #0b1730; color: #b8c6dc; border-top: 1px solid #1d2d4d; font-size: .92rem;
+  /* 浅色页脚：与全站白色 / 浅灰风格一致 */
+  .cis-footer { background: #f4f6f9; color: #4b5563; border-top: 1px solid #e3e8ef; font-size: .92rem;
                 width: 100vw; margin-left: calc(50% - 50vw); }
   .cis-footer, .cis-footer p, .cis-footer dd, .cis-footer li { text-align: left; font-size: .92rem; }
-  .cis-footer a { color: #e8eef8; text-decoration: none; }
-  .cis-footer a:hover { color: #7fb4ea; }
-  .cis-footer-in { max-width: 1100px; margin: 0 auto; padding: 56px 20px 28px; }
+  .cis-footer a { color: #1b2a44; text-decoration: none; }
+  .cis-footer a:hover { color: #0b3a7e; text-decoration: underline; }
+  .cis-footer-in { max-width: 1100px; margin: 0 auto; padding: 52px 20px 26px; }
   .cis-footer-grid { display: grid; grid-template-columns: 1.3fr 1.1fr .7fr 1.2fr; gap: 40px; }
   .cis-footer h4 { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .74rem; font-weight: 500;
-                   letter-spacing: .06em; text-transform: lowercase; color: #7fb4ea; margin: 0 0 14px; }
+                   letter-spacing: .06em; text-transform: lowercase; color: #0b3a7e; margin: 0 0 14px; }
   .cis-footer p.name { font-size: 1.3rem; }
-  .cis-footer .name { font-family: "Source Serif 4", Georgia, serif; font-size: 1.3rem; font-weight: 600; line-height: 1.3; color: #fff; margin: 0 0 4px; }
-  .cis-footer .name-ko { color: #93a3bd; margin: 0 0 14px; }
+  .cis-footer .name { font-family: "Source Serif 4", Georgia, serif; font-size: 1.3rem; font-weight: 600; line-height: 1.3; color: #1b1b1b; margin: 0 0 4px; }
+  .cis-footer .name-ko { color: #6b7280; margin: 0 0 14px; }
   .cis-footer .tag { line-height: 1.6; margin: 0 0 20px; }
-  .cis-footer .logo img { height: 42px; width: auto; filter: brightness(0) invert(1); opacity: .85; }
+  .cis-footer .logo img { height: 42px; width: auto; opacity: .9; }
   .cis-footer .logo:hover img { opacity: 1; }
   .cis-footer dl { margin: 0; }
-  .cis-footer dt { font-size: .7rem; text-align: left; color: #6f82a3; text-transform: uppercase; letter-spacing: .06em; margin-top: 12px; }
+  .cis-footer dt { font-size: .7rem; text-align: left; color: #8a94a3; text-transform: uppercase; letter-spacing: .06em; margin-top: 12px; }
   .cis-footer dt:first-child { margin-top: 0; }
   .cis-footer dd { margin: 2px 0 0; line-height: 1.55; }
   .cis-footer ul { list-style: none; margin: 0; padding: 0; }
   .cis-footer li { margin: 0 0 8px; }
-  .cis-footer .map { position: relative; aspect-ratio: 4 / 3; border: 1px solid #2a3d63; overflow: hidden; background: #13213d; }
-  .cis-footer .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
-                            filter: grayscale(1) invert(.92) contrast(.85) brightness(.95) hue-rotate(180deg); }
+  .cis-footer .map { position: relative; aspect-ratio: 4 / 3; border: 1px solid #dfe5ee; overflow: hidden; background: #e9edf2; }
+  .cis-footer .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(.35); }
   .cis-footer .map-link { display: inline-block; margin-top: 8px; font-size: .85rem; }
-  .cis-footer-bottom { margin-top: 44px; padding-top: 18px; border-top: 1px solid #1d2d4d; display: flex; flex-wrap: wrap;
-                       justify-content: space-between; gap: 8px 24px; font-size: .82rem; color: #6f82a3; }
+  .cis-footer-bottom { margin-top: 40px; padding-top: 18px; border-top: 1px solid #e3e8ef; display: flex; flex-wrap: wrap;
+                       justify-content: space-between; gap: 8px 24px; font-size: .82rem; color: #8a94a3; }
+  /* 暗色模式 */
+  body.dark .cis-footer { background: #1c2026; color: #a0a4a8; border-top-color: #2c323a; }
+  body.dark .cis-footer a { color: #e6e6e6; }
+  body.dark .cis-footer a:hover { color: #9db9e8; }
+  body.dark .cis-footer h4 { color: #9db9e8; }
+  body.dark .cis-footer .name { color: #e6e6e6; }
+  body.dark .cis-footer .logo img { filter: brightness(0) invert(1); opacity: .8; }
+  body.dark .cis-footer .map { border-color: #2c323a; }
+  body.dark .cis-footer .map iframe { filter: grayscale(1) invert(.92) contrast(.85) brightness(.95) hue-rotate(180deg); }
+  body.dark .cis-footer-bottom { border-top-color: #2c323a; }
   @media (max-width: 960px) { .cis-footer-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .cis-footer-grid { grid-template-columns: 1fr; gap: 32px; } .cis-footer-in { padding-top: 40px; } }
 </style>
