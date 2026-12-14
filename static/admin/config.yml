@@ -236,124 +236,33 @@ collections:
   name: posts
   path: '{{slug}}/index'
 
-# project
-- create: true
-  fields:
-  - label: Title
-    name: title
-    widget: string
-  - label: Subtitle
-    name: subtitle
-    required: false
-    widget: string
-  - label: Body
-    name: body
-    required: false
-    widget: markdown
-  - label: Publish this page on
-    name: date
-    widget: datetime
-  - label: Summary
-    name: summary
-    required: false
-    widget: markdown
-  - default: false
-    label: Draft
-    name: draft
-    required: false
-    widget: boolean
-  - default: false
-    label: Featured
-    name: featured
-    required: false
-    widget: boolean
-  - label: Authors
-    name: authors
-    required: false
-    widget: list
-  - label: Tags
-    name: tags
-    required: false
-    widget: list
-  - label: Categories
-    name: categories
-    required: false
-    widget: list
-  - label: External link (optional - replaces link to project page)
-    name: external_link
-    required: false
-    widget: string
-  - fields:
-    - label: Link
-      name: url
-      widget: string
-    - label: Link text
-      name: name
-      required: false
-      widget: string
-    - label: Icon pack
-      multiple: false
-      name: icon_pack
-      options:
-      - label: None
-        value: ""
-      - label: Solid
-        value: fas
-      - label: Regular
-        value: far
-      - label: Brand
-        value: fab
-      - label: Academic
-        value: ai
-      required: false
-      widget: select
-    - label: Icon (see https://hugoblox.com/docs/page-builder/#icons)
-      name: icon
-      required: false
-      widget: string
-    label: Links
-    name: links
-    required: false
-    widget: list
-  - fields:
-    - default: featured
-      label: Upload an image named `featured.jpg/png`
-      media_library:
-        config:
-          multiple: false
-      name: filename
-      required: false
-      widget: image
-    - label: Caption
-      name: caption
-      required: false
-      widget: string
-    - label: Description for screen readers
-      name: alt_text
-      required: false
-      widget: string
-    - default: Smart
-      label: Where's the focal point in the image? Smart, Center, TopLeft, Top, TopRight,
-        Left, Right, BottomLeft, Bottom, BottomRight.
-      name: focal_point
-      required: false
-      widget: string
-    - default: false
-      label: Thumbnail Only?
-      name: preview_only
-      required: false
-      widget: boolean
-    label: Featured Image
-    name: image
-    required: false
-    widget: object
-  filter:
-    field: cms_exclude
-  folder: content/project
+# Projects page (structured list rendered by layouts/project/list.html)
+- name: projects
   label: Projects
-  label_singular: Project
-  name: projects
-  path: '{{slug}}/index'
+  editor:
+    preview: false
+  files:
+  - label: Projects
+    name: projects_page
+    file: content/project/_index.md
+    format: yaml-frontmatter
+    fields:
+      - {label: Title, name: title, widget: string}
+      - {label: Subtitle, name: subtitle, widget: string, required: false}
+      - label: Projects
+        name: projects
+        widget: list
+        summary: '{{fields.start}} ~ {{fields.end}} · {{fields.title}}'
+        hint: '状态 (Ongoing / Completed) 按结束日期自动判断；顺序无所谓，页面会自动按日期排序'
+        fields:
+          - {label: Title (项目名), name: title, widget: string}
+          - {label: Sponsor (资助机构，如 과학기술정보통신부 / 정보통신기획평가원), name: sponsor, widget: string, required: false}
+          - {label: Funding type, name: category, widget: select, options: [{label: Government, value: government}, {label: Industry (기업과제), value: industry}], default: government}
+          - {label: Start date, name: start, widget: datetime, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true}
+          - {label: End date, name: end, widget: datetime, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true}
+          - {label: Project website URL, name: url, widget: string, required: false}
+          - {label: Note (无网址时显示，如 Website to be released), name: note, widget: string, required: false}
+          - {label: Status (留空=按日期自动), name: status, widget: select, options: ['', ongoing, completed], required: false}
 
 # event
 - create: true # Content
@@ -843,87 +752,40 @@ collections:
   name: slides
   path: '{{slug}}/index'
 
-- files:
-  - fields:
-    - label: Title
-      name: title
-      widget: string
-    - label: Publish Date
-      name: date
-      widget: datetime
-    - label: Subtitle
-      name: subtitle
-      required: false
-      widget: string
-    - label: Summary
-      name: summary
-      required: false
-      widget: markdown
-    - default: false
-      label: Draft
-      name: draft
-      required: false
-      widget: boolean
-    - label: Body
-      name: body
-      widget: markdown
-    file: content/home/index.md
-    label: Home
-    name: Home
-
-  - fields:
-    - label: Title
-      name: title
-      widget: string
-    - label: Publish Date
-      name: date
-      widget: datetime
-    - label: Subtitle
-      name: subtitle
-      required: false
-      widget: string
-    - label: Summary
-      name: summary
-      required: false
-      widget: markdown
-    - default: false
-      label: Draft
-      name: draft
-      required: false
-      widget: boolean
-    - label: Body
-      name: body
-      widget: markdown
-    file: content/terms.md
-    label: Terms
-    name: terms
+# ===========================================================
+# Landing pages (首页 / Research / Contact / People)
+#   这些页面由 front matter 里的 `sections:` 列表组成，
+#   每个 section 用 `block:` 指定类型。下面的 block 定义只写一次（&blocks），
+#   其它页面用 *blocks 复用。
+#   图片字段统一用 media_folder=/assets/media、public_folder=""，
+#   这样写进文件的是 `xxx.jpg`（相对 assets/media/），与模板 resources.Get "media/..." 一致。
+# ===========================================================
+- name: pages
   label: Pages
-  name: pages
-
-- name: homepage
-  label: Homepage
+  editor:
+    preview: false
   files:
     - label: Homepage
       name: homepage
       file: content/_index.md
       format: yaml-frontmatter
       fields:
-        # 把你之前为首页写的 “fields:” 原样移到这里，多缩进两层
-        # 例如：
-        - {label: Page Type, name: type, widget: hidden, default: "landing"}
-        - {label: Title (optional), name: title, widget: string, required: false}
-
-        - label: Sections
+        - {label: Page Type, name: type, widget: hidden, default: landing}
+        - {label: Title (留空则使用网站名), name: title, widget: string, required: false}
+        - {label: Date, name: date, widget: datetime, required: false}
+        - &sections
+          label: Sections
           name: sections
           widget: list
           typeKey: block
+          summary: '{{fields.content.title}}'
           types:
-            # === Slider ===
-            - label: Slider
+            # === Slider (滚动图) ===
+            - label: Slider (滚动图)
               name: slider
               widget: object
+              summary: 'Slider'
               fields:
-                - {label: block, name: block, widget: hidden, default: "slider"}
                 - label: Content
                   name: content
                   widget: object
@@ -931,143 +793,311 @@ collections:
                     - label: Slides
                       name: slides
                       widget: list
-                      summary: "{{fields.title}}"
+                      summary: '{{fields.title}}'
                       fields:
-                        - {label: Title, name: title, widget: string}
-                        - {label: Content, name: content, widget: text}
-                        - {label: Align, name: align, widget: select, options: [left, center, right], default: center}
+                        - {label: Title, name: title, widget: string, required: false}
+                        - {label: Content, name: content, widget: text, required: false}
+                        - {label: Align, name: align, widget: select, options: [left, center, right], default: center, required: false}
                         - label: Background
                           name: background
                           widget: object
+                          required: false
                           fields:
                             - label: Image
                               name: image
                               widget: object
+                              required: false
                               fields:
-                                - {label: File, name: filename, widget: image}
+                                - {label: File, name: filename, widget: image, required: false, media_folder: /assets/media, public_folder: ''}
                                 - label: Filters
                                   name: filters
                                   widget: object
                                   required: false
                                   fields:
-                                    - {label: Brightness (0–1), name: brightness, widget: number, value_type: float, min: 0, max: 1, step: 0.05, default: 0.7}
-                            - {label: Position, name: position, widget: select, options: [left, center, right, top, bottom], default: center}
-                            - {label: Overlay Color, name: color, widget: string, required: false}
-                        - label: Link (optional)
+                                    - {label: Brightness (0–1), name: brightness, widget: number, value_type: float, min: 0, max: 1, step: 0.05, required: false}
+                            - {label: Position, name: position, widget: select, options: [left, center, right, top, bottom], required: false}
+                            - {label: Overlay Color (如 '#333'), name: color, widget: string, required: false}
+                        - label: Button link (optional)
                           name: link
                           widget: object
                           required: false
+                          collapsed: true
                           fields:
-                            - {label: Icon, name: icon, widget: string, required: false}
-                            - {label: Icon Pack, name: icon_pack, widget: select, options: [fas, far, fab, ai], required: false}
+                            - {label: Icon (如 graduation-cap), name: icon, widget: string, required: false}
+                            - {label: Icon Pack, name: icon_pack, widget: select, options: ['', fas, far, fab, ai], required: false}
                             - {label: Text, name: text, widget: string, required: false}
                             - {label: URL, name: url, widget: string, required: false}
-                - label: Design
+                - &design_slider
+                  label: Design
                   name: design
                   widget: object
+                  required: false
+                  collapsed: true
                   fields:
-                    - {label: Slide Height (e.g. 500px), name: slide_height, widget: string, default: "500px"}
-                    - {label: Fullscreen, name: is_fullscreen, widget: boolean, default: false}
-                    - {label: Loop, name: loop, widget: boolean, default: true}
-                    - {label: Interval (ms), name: interval, widget: number, default: 6000}
+                    - {label: Slide Height (如 500px，留空自动), name: slide_height, widget: string, required: false}
+                    - {label: Fullscreen, name: is_fullscreen, widget: boolean, required: false}
+                    - {label: Loop, name: loop, widget: boolean, required: false}
+                    - {label: Interval (ms), name: interval, widget: number, value_type: int, required: false}
+                    - &spacing
+                      label: Spacing
+                      name: spacing
+                      widget: object
+                      required: false
+                      collapsed: true
+                      fields:
+                        - {label: 'Padding [top, right, bottom, left]', name: padding, widget: list, required: false}
+                    - &css_class {label: CSS class, name: css_class, widget: string, required: false}
 
-            # === Hero ===
-            - label: Hero
+            # === Hero (图文介绍) ===
+            - label: Hero (图文介绍)
               name: hero
               widget: object
               fields:
-                - {label: block, name: block, widget: hidden, default: "hero"}
                 - label: Content
                   name: content
                   widget: object
                   fields:
-                    - {label: Title, name: title, widget: text}
+                    - {label: Title, name: title, widget: text, required: false}
+                    - &markdown_text {label: Text (Markdown / HTML), name: text, widget: markdown, modes: [raw, rich_text], required: false}
                     - label: Image
                       name: image
                       widget: object
-                      fields:
-                        - {label: File, name: filename, widget: image}
-                    - {label: Text (Markdown), name: text, widget: markdown, required: false}
-
-            # === Collection ===
-            - label: Collection
-              name: collection
-              widget: object
-              fields:
-                - {label: block, name: block, widget: hidden, default: "collection"}
-                - label: Content
-                  name: content
-                  widget: object
-                  fields:
-                    - {label: Title, name: title, widget: string, required: false}
-                    - {label: Count, name: count, widget: number, default: 3}
-                    - label: Filters
-                      name: filters
-                      widget: object
                       required: false
                       fields:
-                        - {label: Author, name: author, widget: string, required: false}
-                        - {label: Category, name: category, widget: string, required: false}
-                        - {label: Tag, name: tag, widget: string, required: false}
-                        - {label: Publication Type, name: publication_type, widget: string, required: false}
-                        - {label: Exclude Featured, name: exclude_featured, widget: boolean, required: false}
-                    - {label: Offset, name: offset, widget: number, default: 0}
-                    - {label: Order, name: order, widget: select, options: [asc, desc], default: desc}
-                    - {label: Page Type, name: page_type, widget: select, options: [post, publication, project], default: post}
+                        - &image_file {label: File, name: filename, widget: image, required: false, media_folder: /assets/media, public_folder: ''}
                 - label: Design
                   name: design
                   widget: object
+                  required: false
+                  collapsed: true
                   fields:
-                    - {label: View, name: view, widget: select, options: [card, list, compact, citation], default: card}
-                    - {label: Columns, name: columns, widget: string, default: "1"}
+                    - &background
+                      label: Background
+                      name: background
+                      widget: object
+                      required: false
+                      collapsed: true
+                      fields:
+                        - {label: Color (如 '#000000'), name: color, widget: string, required: false}
+                        - label: Image
+                          name: image
+                          widget: object
+                          required: false
+                          fields:
+                            - *image_file
+                            - label: Filters
+                              name: filters
+                              widget: object
+                              required: false
+                              fields:
+                                - {label: Brightness (0–1), name: brightness, widget: number, value_type: float, min: 0, max: 1, step: 0.05, required: false}
+                            - {label: Parallax, name: parallax, widget: boolean, required: false}
+                            - {label: Position, name: position, widget: select, options: [left, center, right, top, bottom], required: false}
+                            - {label: Size, name: size, widget: select, options: [auto, cover, contain], required: false}
+                            - {label: Light Text (图片上用白字), name: text_color_light, widget: boolean, required: false}
+                        - {label: Light Text (白字), name: text_color_light, widget: boolean, required: false}
+                    - label: Image layout
+                      name: image
+                      widget: object
+                      required: false
+                      fields:
+                        - {label: Placement, name: placement, widget: select, options: [left, right], required: false}
+                        - {label: Size, name: size, widget: select, options: [auto, cover, contain], required: false}
+                    - *spacing
+                    - *css_class
 
-            # === Markdown ===
-            - label: Markdown
-              name: markdown
+            # === Collection (自动列出 News / Papers 等) ===
+            - label: Collection (自动列表)
+              name: collection
               widget: object
               fields:
-                - {label: block, name: block, widget: hidden, default: "markdown"}
                 - label: Content
                   name: content
                   widget: object
                   fields:
                     - {label: Title, name: title, widget: string, required: false}
                     - {label: Subtitle, name: subtitle, widget: string, required: false}
-                    - {label: Text (Markdown), name: text, widget: markdown}
-                - label: Design (optional)
+                    - {label: Text, name: text, widget: markdown, modes: [raw, rich_text], required: false}
+                    - {label: Count (显示几条), name: count, widget: number, value_type: int, required: false}
+                    - {label: Offset, name: offset, widget: number, value_type: int, required: false}
+                    - {label: Order, name: order, widget: select, options: [desc, asc], required: false}
+                    - {label: Page Type (旧写法，和 Folders 二选一), name: page_type, widget: select, options: ['', post, publication, project, event, awards], required: false}
+                    - label: Filters
+                      name: filters
+                      widget: object
+                      required: false
+                      fields:
+                        - {label: Folders (内容来源，推荐), name: folders, widget: select, multiple: true, options: [post, publication, project, event, awards], required: false}
+                        - {label: Author, name: author, widget: string, required: false}
+                        - {label: Category, name: category, widget: string, required: false}
+                        - {label: Tag, name: tag, widget: string, required: false}
+                        - {label: Publication Type, name: publication_type, widget: string, required: false}
+                        - {label: Exclude Featured, name: exclude_featured, widget: boolean, required: false}
+                        - {label: Exclude Past, name: exclude_past, widget: boolean, required: false}
+                        - {label: Exclude Future, name: exclude_future, widget: boolean, required: false}
+                - label: Design
                   name: design
                   widget: object
                   required: false
+                  collapsed: true
                   fields:
-                    - {label: Columns, name: columns, widget: string, default: "1"}
-                    - label: Background
-                      name: background
-                      widget: object
-                      required: false
-                      fields:
-                        - label: Image
-                          name: image
-                          widget: object
-                          required: false
-                          fields:
-                            - {label: File, name: filename, widget: image, required: false}
-                            - label: Filters
-                              name: filters
-                              widget: object
-                              required: false
-                              fields:
-                                - {label: Brightness (0–1), name: brightness, widget: number, value_type: float, min: 0, max: 1, step: 0.05, default: 1}
-                        - {label: Parallax, name: parallax, widget: boolean, default: false}
-                        - {label: Position, name: position, widget: select, options: [left, center, right, top, bottom], default: center}
-                        - {label: Size, name: size, widget: select, options: [auto, cover, contain], default: cover}
-                        - {label: Light Text, name: text_color_light, widget: boolean, default: true}
-                    - label: Spacing
-                      name: spacing
-                      widget: object
-                      required: false
-                      fields:
-                        - {label: Padding (top,right,bottom,left), name: padding, widget: list, default: ['20px','0','20px','0']}
+                    - {label: View, name: view, widget: select, options: [card, list, compact, citation, showcase, masonry], required: false}
+                    - &columns {label: Columns, name: columns, widget: select, options: ['1', '2'], required: false}
+                    - *background
+                    - *spacing
+                    - *css_class
 
+            # === Markdown (自由文本 / HTML) ===
+            - label: Markdown (自由文本)
+              name: markdown
+              widget: object
+              fields:
+                - label: Content
+                  name: content
+                  widget: object
+                  fields:
+                    - {label: Title, name: title, widget: string, required: false}
+                    - {label: Subtitle, name: subtitle, widget: string, required: false}
+                    - *markdown_text
+                - &design_generic
+                  label: Design
+                  name: design
+                  widget: object
+                  required: false
+                  collapsed: true
+                  fields:
+                    - *columns
+                    - *background
+                    - *spacing
+                    - *css_class
+
+            # === People (成员列表) ===
+            - label: People (成员列表)
+              name: people
+              widget: object
+              fields:
+                - label: Content
+                  name: content
+                  widget: object
+                  fields:
+                    - {label: Title, name: title, widget: string, required: false}
+                    - {label: Text, name: text, widget: markdown, modes: [raw, rich_text], required: false}
+                    - label: User groups (显示哪些组，对应 Authors 里的 User groups)
+                      name: user_groups
+                      widget: select
+                      multiple: true
+                      required: false
+                      options: [Supervisor, Research Professor, Postdoc, PhD, Master, Researchers, Visitors, Undergraduate, Administration, Alumni]
+                    - {label: Sort by (如 Params.last_name), name: sort_by, widget: string, required: false}
+                    - {label: Sort ascending, name: sort_ascending, widget: boolean, required: false}
+                - label: Design
+                  name: design
+                  widget: object
+                  required: false
+                  collapsed: true
+                  fields:
+                    - {label: Show interests, name: show_interests, widget: boolean, required: false}
+                    - {label: Show role, name: show_role, widget: boolean, required: false}
+                    - {label: Show social, name: show_social, widget: boolean, required: false}
+                    - *background
+                    - *spacing
+                    - *css_class
+
+            # === Contact (联系方式) ===
+            - label: Contact (联系方式)
+              name: contact
+              widget: object
+              fields:
+                - label: Content
+                  name: content
+                  widget: object
+                  fields:
+                    - {label: Title, name: title, widget: string, required: false}
+                    - *markdown_text
+                    - {label: Email, name: email, widget: string, required: false}
+                    - {label: Phone, name: phone, widget: string, required: false}
+                    - label: Address
+                      name: address
+                      widget: object
+                      required: false
+                      collapsed: true
+                      fields:
+                        - {label: Street, name: street, widget: string, required: false}
+                        - {label: City, name: city, widget: string, required: false}
+                        - {label: Region, name: region, widget: string, required: false}
+                        - {label: Postcode, name: postcode, widget: string, required: false}
+                        - {label: Country, name: country, widget: string, required: false}
+                        - {label: Country code, name: country_code, widget: string, required: false}
+                    - label: Coordinates (地图)
+                      name: coordinates
+                      widget: object
+                      required: false
+                      collapsed: true
+                      fields:
+                        - {label: Latitude, name: latitude, widget: string, required: false}
+                        - {label: Longitude, name: longitude, widget: string, required: false}
+                    - {label: Directions, name: directions, widget: string, required: false}
+                    - {label: Office hours, name: office_hours, widget: list, required: false}
+                    - {label: Appointment URL, name: appointment_url, widget: string, required: false}
+                    - {label: Autolink, name: autolink, widget: boolean, required: false}
+                - *design_generic
+
+    - label: Research
+      name: research
+      file: content/research/index.md
+      format: yaml-frontmatter
+      fields:
+        - {label: Page Type, name: type, widget: hidden, default: research}
+        - {label: Title, name: title, widget: string}
+        - {label: Date, name: date, widget: datetime, required: false}
+        - {label: Eyebrow (标题上方小字), name: eyebrow, widget: string, required: false}
+        - {label: Intro (介绍), name: intro, widget: markdown, modes: [raw, rich_text], required: false}
+        - &research_img {label: Overview image (右侧大图), name: overview_image, widget: image, required: false, media_folder: '', public_folder: '', hint: '新上传的图片会放到 content/research/；research/xxx.png 指 assets/media/research/xxx.png'}
+        - {label: Areas section title, name: areas_title, widget: string, required: false, default: Our Focus}
+        - label: Research areas (研究方向)
+          name: areas
+          widget: list
+          summary: '{{fields.title}}'
+          required: false
+          fields:
+            - {label: Title, name: title, widget: string}
+            - {label: Tagline (一句话简介), name: tagline, widget: string, required: false}
+            - {label: Image (支持 GIF), name: image, widget: image, required: false, media_folder: '', public_folder: ''}
+            - {label: Topics (要点), name: topics, widget: list, required: false}
+            - {label: Goal, name: goal, widget: string, required: false}
+        - {label: Equipment section title, name: equipment_title, widget: string, required: false, default: Lab Equipment}
+        - label: Lab equipment (设备)
+          name: equipment
+          widget: list
+          summary: '{{fields.name}}'
+          required: false
+          fields:
+            - {label: Name, name: name, widget: string}
+            - {label: Description (可选), name: description, widget: string, required: false}
+            - {label: Image, name: image, widget: image, required: false, media_folder: '', public_folder: ''}
+
+    - label: Contact
+      name: contact
+      file: content/contact/index.md
+      format: yaml-frontmatter
+      fields: &landing_fields
+        - {label: Page Type, name: type, widget: hidden, default: landing}
+        - {label: Title, name: title, widget: string}
+        - {label: Date, name: date, widget: datetime, required: false}
+        - {label: Draft, name: draft, widget: boolean, required: false}
+        - *sections
+
+    - label: People (Members)
+      name: people
+      file: content/people/index.md
+      format: yaml-frontmatter
+      fields: *landing_fields
+
+    - label: Professor
+      name: professor
+      file: content/professor/index.md
+      format: yaml-frontmatter
+      fields: *landing_fields
 
 #local_backend: true
 local_backend:

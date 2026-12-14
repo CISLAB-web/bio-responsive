@@ -1,0 +1,114 @@
+{{- define "main" -}}
+{{/*
+  Research 页面：内容来自 content/research/index.md 的 front matter（CMS → Pages → Research）。
+  图片：先在本页文件夹查找，找不到再到 assets/media/ 查找。
+*/}}
+{{ $page := . }}
+
+{{ partial "lab_editorial_css.html" . }}
+<style>
+  .rs-fig { margin: 36px 0 0; }
+  .rs-fig img { display: block; width: 100%; max-width: 520px; height: auto; border-radius: 2px; }
+  .rs-fig figcaption { font-size: .86rem; color: var(--ed-muted); margin-top: 8px; }
+  .rs-area { display: grid; grid-template-columns: 300px 1fr; gap: 32px; padding: 32px 0; border-bottom: 1px solid var(--ed-rule); scroll-margin-top: 90px; }
+  .rs-area .img { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
+  .rs-area .img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2px; }
+  .rs-area p { margin: 0 0 12px; line-height: 1.7; }
+  .rs-area ul { margin: 0 0 12px; padding-left: 1.2em; line-height: 1.75; }
+  .rs-goal { font-style: italic; color: var(--ed-muted); }
+  .rs-goal b { font-style: normal; font-weight: 600; color: var(--ed-ink); }
+  .rs-eq { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 24px; }
+  .rs-eq figure { margin: 0; cursor: zoom-in; }
+  .rs-eq .ph { background: #fff; border: 1px solid var(--ed-rule); aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 10px; }
+  .rs-eq img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .rs-eq figcaption { font-size: .92rem; margin-top: 8px; text-align: left; }
+  .rs-eq figcaption small { display: block; color: var(--ed-muted); }
+  .rs-lb { border: 0; padding: 0; background: transparent; max-width: 92vw; max-height: 90vh; }
+  .rs-lb::backdrop { background: rgba(0,0,0,.82); }
+  .rs-lb img { max-width: 92vw; max-height: 84vh; display: block; background: #fff; }
+  .rs-lb p { color: #fff; text-align: center; margin: 10px 0 0; }
+  @media (max-width: 760px) {
+    .rs-area { grid-template-columns: 1fr; gap: 16px; }
+    .rs-eq { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  }
+</style>
+
+<article class="ed">
+  <header>
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.intro }}<div class="ed-lede">{{ . | markdownify }}</div>{{ end }}
+    {{ with .Params.areas }}
+    <nav class="ed-toc" aria-label="Research areas">
+      {{ range $i, $a := . }}{{ if $i }}<span>|</span>{{ end }}<a href="#{{ $a.title | anchorize }}">{{ $a.title }}</a>{{ end }}
+    </nav>
+    {{ end }}
+    {{ with .Params.overview_image }}{{ with partial "rs-img" (dict "page" $page "name" .) }}
+    <figure class="rs-fig"><img src="{{ .src }}" alt="Overview of research platforms" loading="eager"></figure>
+    {{ end }}{{ end }}
+  </header>
+
+  {{ with .Content }}<div class="article-style">{{ . }}</div>{{ end }}
+
+  {{ with .Params.areas }}
+  <h2>{{ $page.Params.areas_title | default "Our Focus" }}</h2>
+  {{ range $a := . }}
+  <section class="rs-area" id="{{ $a.title | anchorize }}">
+    <div class="img">
+      {{ with $a.image }}{{ with partial "rs-img" (dict "page" $page "name" .) }}<img src="{{ .src }}" alt="{{ $a.title }}" loading="lazy">{{ end }}{{ end }}
+    </div>
+    <div>
+      <h3>{{ $a.title }}</h3>
+      {{ with $a.tagline }}<p>{{ . | markdownify }}</p>{{ end }}
+      {{ with $a.topics }}<ul>{{ range . }}<li>{{ . | markdownify }}</li>{{ end }}</ul>{{ end }}
+      {{ with $a.goal }}<p class="rs-goal"><b>Goal.</b> {{ . | markdownify }}</p>{{ end }}
+    </div>
+  </section>
+  {{ end }}
+  {{ end }}
+
+  {{ with .Params.equipment }}
+  <h2>{{ $page.Params.equipment_title | default "Lab Equipment" }}</h2>
+  <div class="rs-eq">
+    {{ range $e := . }}
+    {{ $img := partial "rs-img" (dict "page" $page "name" ($e.image | default "")) }}
+    <figure data-full="{{ with $img }}{{ .full }}{{ end }}">
+      <div class="ph">{{ with $img }}<img src="{{ .src }}" alt="{{ $e.name }}" loading="lazy">{{ end }}</div>
+      <figcaption>{{ $e.name }}{{ with $e.description }}<small>{{ . }}</small>{{ end }}</figcaption>
+    </figure>
+    {{ end }}
+  </div>
+  <dialog class="rs-lb"><img alt=""><p></p></dialog>
+  {{ end }}
+</article>
+
+<script>
+(function () {
+  var lb = document.querySelector('.rs-lb'); if (!lb || !lb.showModal) return;
+  document.querySelectorAll('.rs-eq figure').forEach(function (f) {
+    f.addEventListener('click', function () {
+      var src = f.dataset.full; if (!src) return;
+      lb.querySelector('img').src = src;
+      lb.querySelector('p').textContent = (f.querySelector('figcaption') || {}).textContent || '';
+      lb.showModal();
+    });
+  });
+  lb.addEventListener('click', function () { lb.close(); });
+})();
+</script>
+{{- end -}}
+
+{{/* 查找图片：页面文件夹 → assets/media；大的 JPEG/PNG 转为 webp，其它格式（GIF 等）保持原样 */}}
+{{- define "partials/rs-img" -}}
+  {{- $name := strings.TrimPrefix "media/" (strings.TrimPrefix "/" .name) -}}
+  {{- $r := .page.Resources.GetMatch $name -}}
+  {{- if not $r }}{{ $r = resources.Get (path.Join "media" $name) }}{{ end -}}
+  {{- $out := false -}}
+  {{- with $r -}}
+    {{- $src := .RelPermalink -}}
+    {{- if and (in (slice "jpeg" "png") .MediaType.SubType) (gt .Width 1400) -}}
+      {{- $src = (.Resize "1400x webp q85").RelPermalink -}}
+    {{- end -}}
+    {{- $out = dict "src" $src "full" .RelPermalink -}}
+  {{- end -}}
+  {{- return $out -}}
+{{- end -}}

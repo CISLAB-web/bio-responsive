@@ -1,0 +1,26 @@
+{{/* Research / Projects 页面共用的排版样式（学术编辑风）。在页面模板里 partial 引入。 */}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  .ed { --ed-ink: #1b1b1b; --ed-muted: #5f6368; --ed-rule: #d9d9d9; --ed-accent: #0b3a7e;
+        --ed-serif: "Source Serif 4", Georgia, "Noto Serif KR", "Nanum Myeongjo", serif;
+        max-width: 960px; margin: 0 auto; padding: 56px 20px 96px; color: var(--ed-ink); }
+  body.dark .ed { --ed-ink: #e6e6e6; --ed-muted: #a0a4a8; --ed-rule: #3a3d42; --ed-accent: #9db9e8; }
+  .ed a { color: var(--ed-accent); }
+  .ed h1, .ed h2, .ed h3 { font-family: var(--ed-serif); font-weight: 600; color: var(--ed-ink); letter-spacing: 0; }
+  .ed h1 { font-size: 2.6rem; line-height: 1.15; margin: 0 0 16px; }
+  .ed h2 { font-size: 1.6rem; margin: 64px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--ed-ink); }
+  .ed h3 { font-size: 1.35rem; margin: 0 0 6px; }
+  .ed-lede { font-size: 1.12rem; line-height: 1.7; color: var(--ed-muted); max-width: 720px; margin: 0; }
+  .ed-lede strong { color: var(--ed-ink); font-weight: 600; }
+  .ed-meta { font-size: .92rem; color: var(--ed-muted); margin-top: 14px; }
+  .ed-toc { font-size: .95rem; margin-top: 22px; line-height: 1.9; }
+  .ed-toc a { text-decoration: none; border-bottom: 1px solid transparent; }
+  .ed-toc a:hover { border-bottom-color: currentColor; }
+  .ed-toc span { color: var(--ed-rule); margin: 0 8px; }
+  .ed-small { font-size: .88rem; color: var(--ed-muted); }
+  .ed-tag { font-size: .78rem; font-variant: small-caps; letter-spacing: .04em; color: var(--ed-muted);
+            border: 1px solid var(--ed-rule); padding: 0 5px; border-radius: 2px; margin-left: 6px; white-space: nowrap; }
+  @media (max-width: 700px) { .ed { padding-top: 36px; } .ed h1 { font-size: 2rem; } }
+</style>

@@ -10,7 +10,7 @@ authors:
   - Seongwhan Cho
   - Xin Chu
   - Younggeun Choi
-publication: British Machine Vision Conference
+publication: BMVC2026
 publication_short: BMVC2026
 abstract: Continuous sign language recognition (CSLR) aims to recognize gloss
   sequences from unsegmented sign videos under weak sequence-level supervision.

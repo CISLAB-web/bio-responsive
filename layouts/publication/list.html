@@ -1,0 +1,148 @@
+{{- define "main" -}}
+{{/*
+  Publications 列表：按年份分组，支持搜索和类型筛选。
+  数据来自 content/publication/ 下每篇论文的 index.md（CMS → Publications），无需额外配置。
+  作者如果在 content/authors/ 里有个人页面（实验室成员），会加粗并链接到个人页。
+*/}}
+{{ $pubs := where .Pages "Draft" false }}
+{{ $years := slice }}
+{{ range $pubs.ByDate.Reverse }}{{ if not (in $years .Date.Year) }}{{ $years = $years | append .Date.Year }}{{ end }}{{ end }}
+{{ $typeName := dict "article-journal" "Journal" "paper-conference" "Conference" "paper" "Preprint" "manuscript" "Preprint" "thesis" "Thesis" "book" "Book" "chapter" "Book chapter" "patent" "Patent" "report" "Report" }}
+{{ $typeKey := dict "article-journal" "journal" "paper-conference" "conference" "paper" "preprint" "manuscript" "preprint" }}
+
+{{ partial "lab_editorial_css.html" . }}
+<style>
+  .pb-tools { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; }
+  .pb-search { position: relative; flex: 1 1 320px; max-width: 420px; }
+  .pb-search input { width: 100%; border: 0; border-bottom: 1px solid var(--ed-ink); background: transparent; color: var(--ed-ink);
+                     font-size: 1rem; padding: 6px 4px 6px 26px; outline: none; border-radius: 0; }
+  .pb-search input:focus { border-bottom-width: 2px; padding-bottom: 5px; }
+  .pb-search i { position: absolute; left: 2px; top: 11px; font-size: .85rem; color: var(--ed-muted); }
+  .pb-filter { font-size: .95rem; color: var(--ed-muted); }
+  .pb-filter button { background: none; border: 0; padding: 0; font: inherit; color: var(--ed-accent); cursor: pointer; }
+  .pb-filter button.on { color: var(--ed-ink); font-weight: 600; cursor: default; }
+  .pb-filter span { margin: 0 7px; color: var(--ed-rule); }
+  .pb-years { font-size: .9rem; margin-top: 14px; color: var(--ed-muted); }
+  .pb-years a { text-decoration: none; margin-right: 12px; font-variant-numeric: tabular-nums; }
+  .pb-count { font-size: .88rem; color: var(--ed-muted); margin-top: 10px; min-height: 1.3em; }
+  .pb-year { scroll-margin-top: 90px; }
+  .pb-item { display: grid; grid-template-columns: 1fr 160px; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--ed-rule); }
+  .pb-item.no-img { grid-template-columns: 1fr; }
+  .pb-title { font-size: 1.08rem; font-weight: 600; line-height: 1.45; margin: 0 0 6px; }
+  .pb-title a { color: var(--ed-ink); text-decoration: none; }
+  .pb-title a:hover { color: var(--ed-accent); text-decoration: underline; }
+  .pb-authors { font-size: .93rem; line-height: 1.55; color: var(--ed-muted); }
+  .pb-authors b, .pb-authors b a { color: var(--ed-ink); font-weight: 600; text-decoration: none; }
+  .pb-authors b a:hover { text-decoration: underline; }
+  .pb-venue { font-size: .93rem; margin-top: 4px; }
+  .pb-venue em { font-style: italic; }
+  .pb-links { font-size: .86rem; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+  .pb-links a { text-decoration: none; }
+  .pb-links a:hover { text-decoration: underline; }
+  .pb-links details { display: contents; }
+  .pb-links summary { color: var(--ed-accent); cursor: pointer; list-style: none; }
+  .pb-links summary::-webkit-details-marker { display: none; }
+  .pb-abs { flex-basis: 100%; font-size: .9rem; line-height: 1.65; color: var(--ed-muted); margin: 6px 0 0; }
+  .pb-thumb { display: block; }
+  .pb-thumb img { width: 160px; height: 110px; object-fit: cover; border: 1px solid var(--ed-rule); display: block; background: #fff; }
+  .pb-empty { color: var(--ed-muted); padding: 30px 0; display: none; }
+  @media (max-width: 700px) {
+    .pb-item { grid-template-columns: 1fr; }
+    .pb-thumb { display: none; }
+  }
+</style>
+
+<article class="ed">
+  <header>
+    <h1>{{ .Title | default "Publications" }}</h1>
+    {{ with .Params.subtitle }}<p class="ed-lede">{{ . | markdownify }}</p>{{ end }}
+    <p class="ed-meta">{{ len $pubs }} publications{{ with $years }} · {{ index (last 1 .) 0 }}–{{ index . 0 }}{{ end }}</p>
+  </header>
+
+  {{ with .Content }}<div class="article-style">{{ . }}</div>{{ end }}
+
+  <div class="pb-tools">
+    <label class="pb-search">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <input type="search" placeholder="Search title, author, venue…" aria-label="Search publications">
+    </label>
+    <div class="pb-filter" role="group" aria-label="Filter by type">
+      <button type="button" class="on" data-f="all">All</button><span>/</span><button type="button" data-f="journal">Journal</button><span>/</span><button type="button" data-f="conference">Conference</button><span>/</span><button type="button" data-f="preprint">Preprint</button>
+    </div>
+  </div>
+  <nav class="pb-years" aria-label="Jump to year">{{ range $years }}<a href="#y{{ . }}">{{ . }}</a>{{ end }}</nav>
+  <p class="pb-count" aria-live="polite"></p>
+
+  {{ range $y := $years }}
+  <section class="pb-year" id="y{{ $y }}">
+    <h2>{{ $y }}</h2>
+    {{ range $pubs.ByDate.Reverse }}{{ if eq .Date.Year $y }}
+    {{ $p := . }}
+    {{ $ptype := index (.Params.publication_types | default (slice "")) 0 }}
+    {{ $featured := partial "blox-core/functions/get_featured_image.html" . }}
+    <div class="pb-item{{ if not $featured }} no-img{{ end }}" data-type="{{ index $typeKey $ptype | default "other" }}">
+      <div>
+        <h3 class="pb-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        <div class="pb-authors">
+          {{- range $i, $a := .GetTerms "authors" -}}
+            {{- if $i }}, {{ end -}}
+            {{- if $a.File }}<b><a href="{{ $a.RelPermalink }}">{{ trim $a.LinkTitle " " }}</a></b>{{ else }}{{ trim $a.LinkTitle " " }}{{ end -}}
+            {{- with $p.Params.author_notes }}{{ with index . $i }}<sup title="{{ . }}">*</sup>{{ end }}{{ end -}}
+          {{- end -}}
+        </div>
+        <div class="pb-venue">
+          {{ with .Params.publication }}<em>{{ . | markdownify | plainify }}</em>{{ else }}{{ with .Params.publication_short }}<em>{{ . }}</em>{{ end }}{{ end }}
+          {{ with index $typeName $ptype }}<span class="ed-tag">{{ lower . }}</span>{{ end }}
+        </div>
+        <div class="pb-links">
+          {{ with .Resources.GetMatch "*.pdf" }}<a href="{{ .RelPermalink }}" target="_blank">PDF</a>{{ else }}{{ with .Params.url_pdf }}<a href="{{ . }}" target="_blank" rel="noopener">PDF</a>{{ end }}{{ end }}
+          {{ with .Params.doi }}<a href="https://doi.org/{{ . }}" target="_blank" rel="noopener">DOI</a>{{ end }}
+          {{ with .Params.url_code }}<a href="{{ . }}" target="_blank" rel="noopener">Code</a>{{ end }}
+          {{ with .Params.url_dataset }}<a href="{{ . }}" target="_blank" rel="noopener">Dataset</a>{{ end }}
+          {{ with .Params.url_project }}<a href="{{ . }}" target="_blank" rel="noopener">Project</a>{{ end }}
+          {{ with .Params.url_video }}<a href="{{ . }}" target="_blank" rel="noopener">Video</a>{{ end }}
+          {{ range $l := .Params.links }}{{ with $l.url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ $l.name | default "Link" }}</a>{{ end }}{{ end }}
+          {{ range .Params.projects }}{{ if hasPrefix . "http" }}<a href="{{ . }}" target="_blank" rel="noopener">{{ if in . "arxiv.org" }}arXiv{{ else }}Link{{ end }}</a>{{ end }}{{ end }}
+          {{ with .Resources.GetMatch "cite.bib" }}<a href="{{ .RelPermalink }}" download>BibTeX</a>{{ end }}
+          {{ with .Params.abstract }}<details><summary>Abstract</summary><p class="pb-abs">{{ . | markdownify | plainify }}</p></details>{{ end }}
+        </div>
+      </div>
+      {{ with $featured }}
+      <a class="pb-thumb" href="{{ $p.RelPermalink }}" tabindex="-1" aria-hidden="true">
+        {{ $img := . }}{{ if and (ne .MediaType.SubType "gif") (ne .MediaType.SubType "svg") }}{{ $img = .Fill "320x220 Center webp" }}{{ end }}
+        <img src="{{ $img.RelPermalink }}" alt="" loading="lazy">
+      </a>
+      {{ end }}
+    </div>
+    {{ end }}{{ end }}
+  </section>
+  {{ end }}
+  <p class="pb-empty">No publications match your search.</p>
+</article>
+
+<script>
+(function () {
+  var q = document.querySelector('.pb-search input'), btns = document.querySelectorAll('.pb-filter button');
+  var items = Array.prototype.slice.call(document.querySelectorAll('.pb-item')), f = 'all';
+  var count = document.querySelector('.pb-count'), empty = document.querySelector('.pb-empty');
+  items.forEach(function (it) { it._text = it.querySelector('.pb-title').textContent + ' ' + it.querySelector('.pb-authors').textContent + ' ' + it.querySelector('.pb-venue').textContent; it._text = it._text.toLowerCase(); });
+  function apply() {
+    var terms = (q.value || '').toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    items.forEach(function (it) {
+      var ok = (f === 'all' || it.dataset.type === f) && terms.every(function (t) { return it._text.indexOf(t) > -1; });
+      it.style.display = ok ? '' : 'none'; if (ok) shown++;
+    });
+    document.querySelectorAll('.pb-year').forEach(function (y) {
+      y.style.display = y.querySelector('.pb-item:not([style*="none"])') ? '' : 'none';
+    });
+    var filtered = terms.length || f !== 'all';
+    count.textContent = filtered ? 'Showing ' + shown + ' of ' + items.length : '';
+    empty.style.display = shown ? 'none' : 'block';
+  }
+  q.addEventListener('input', apply);
+  btns.forEach(function (b) { b.addEventListener('click', function () {
+    btns.forEach(function (x) { x.classList.toggle('on', x === b); }); f = b.dataset.f; apply();
+  }); });
+})();
+</script>
+{{- end -}}

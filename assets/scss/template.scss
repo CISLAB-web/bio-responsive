@@ -7,3 +7,20 @@
 .cta-group {
   justify-content: center;
 }
+
+// CIS Lab: card 视图的封面图完整显示（不裁剪），配合 layouts/partials/views/card.html
+.view-card .card-img-fit {
+  aspect-ratio: 16 / 9;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, .08);
+}
+.view-card .card-img-fit img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}

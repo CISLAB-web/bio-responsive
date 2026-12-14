@@ -1,0 +1,102 @@
+{{- define "main" -}}
+{{/*
+  Projects 页面：数据来自 content/project/_index.md 的 `projects:` 列表（CMS → Projects）。
+  状态按结束日期自动判断（构建时），也可用 status: ongoing / completed 手动指定。
+*/}}
+{{ $now := now }}
+{{ $ongoing := slice }}
+{{ $done := slice }}
+{{ $first := 9999 }}
+{{ range .Params.projects }}
+  {{ $s := time.AsTime .start }}
+  {{ $e := time.AsTime .end }}
+  {{ $status := .status | default (cond ($e.Before $now) "completed" "ongoing") }}
+  {{ $p := merge . (dict "s" $s "e" $e "endyear" $e.Year "cat" (.category | default "government")) }}
+  {{ if eq $status "ongoing" }}{{ $ongoing = $ongoing | append $p }}{{ else }}{{ $done = $done | append $p }}{{ end }}
+  {{ if lt $s.Year $first }}{{ $first = $s.Year }}{{ end }}
+{{ end }}
+{{ $ongoing = sort $ongoing "start" "desc" }}
+{{ $done = sort $done "end" "desc" }}
+{{ $years := slice }}
+{{ range $done }}{{ if not (in $years .endyear) }}{{ $years = $years | append .endyear }}{{ end }}{{ end }}
+
+{{ partial "lab_editorial_css.html" . }}
+<style>
+  .pj-row { display: grid; grid-template-columns: 150px 1fr; gap: 4px 28px; padding: 16px 0; border-bottom: 1px solid var(--ed-rule); }
+  .pj-when { font-size: .9rem; color: var(--ed-muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .pj-title { font-size: 1.02rem; font-weight: 500; line-height: 1.55; word-break: keep-all; }
+  .pj-sub { font-size: .9rem; color: var(--ed-muted); margin-top: 2px; word-break: keep-all; }
+  .pj-sub a { text-decoration: none; }
+  .pj-sub a:hover { text-decoration: underline; }
+  .pj-year { font-family: var(--ed-serif); font-size: 1.15rem; font-weight: 600; margin: 30px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--ed-rule); }
+  .pj-filter { font-size: .92rem; color: var(--ed-muted); margin: 14px 0 0; }
+  .pj-filter button { background: none; border: 0; padding: 0; font: inherit; color: var(--ed-accent); cursor: pointer; }
+  .pj-filter button.on { color: var(--ed-ink); font-weight: 600; cursor: default; }
+  .pj-filter span { margin: 0 8px; color: var(--ed-rule); }
+  @media (max-width: 700px) { .pj-row { grid-template-columns: 1fr; } }
+</style>
+
+<article class="ed">
+  <header>
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.subtitle }}<p class="ed-lede">{{ . | markdownify }}</p>{{ end }}
+    <p class="ed-meta">{{ len $ongoing }} ongoing · {{ len $done }} completed{{ if lt $first 9999 }} · since {{ $first }}{{ end }}</p>
+  </header>
+
+  {{ with .Content }}<div class="article-style">{{ . }}</div>{{ end }}
+
+  {{ with $ongoing }}
+  <h2>Ongoing</h2>
+  {{ range . }}
+  <div class="pj-row">
+    <div class="pj-when">{{ .s.Format "2006.01" }} – {{ .e.Format "2006.01" }}</div>
+    <div>
+      <div class="pj-title">{{ .title }}</div>
+      <div class="pj-sub">
+        {{ .sponsor }}{{ if eq .cat "industry" }}<span class="ed-tag">industry</span>{{ end }}
+        {{ with .url }} · <a href="{{ . }}" target="_blank" rel="noopener">Project website ↗</a>{{ else }}{{ with .note }} · <em>{{ . }}</em>{{ end }}{{ end }}
+      </div>
+    </div>
+  </div>
+  {{ end }}
+  {{ end }}
+
+  {{ with $done }}
+  <h2>Completed</h2>
+  <p class="pj-filter" role="group" aria-label="Filter by funding type">
+    <button type="button" class="on" data-f="all">All</button><span>/</span><button type="button" data-f="government">Government</button><span>/</span><button type="button" data-f="industry">Industry</button>
+  </p>
+  {{ range $y := $years }}
+  <section class="pj-group">
+    <h3 class="pj-year">{{ $y }}</h3>
+    {{ range where $done "endyear" $y }}
+    <div class="pj-row" data-cat="{{ .cat }}">
+      <div class="pj-when">{{ .s.Format "2006.01" }} – {{ .e.Format "2006.01" }}</div>
+      <div>
+        <div class="pj-title">{{ .title }}</div>
+        <div class="pj-sub">{{ .sponsor }}{{ if eq .cat "industry" }}<span class="ed-tag">industry</span>{{ end }}{{ with .url }} · <a href="{{ . }}" target="_blank" rel="noopener">Website ↗</a>{{ end }}</div>
+      </div>
+    </div>
+    {{ end }}
+  </section>
+  {{ end }}
+  {{ end }}
+</article>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll('.pj-filter button');
+  btns.forEach(function (b) { b.addEventListener('click', function () {
+    btns.forEach(function (x) { x.classList.toggle('on', x === b); });
+    var f = b.dataset.f;
+    document.querySelectorAll('.pj-group').forEach(function (g) {
+      var shown = 0;
+      g.querySelectorAll('.pj-row').forEach(function (r) {
+        var ok = f === 'all' || r.dataset.cat === f; r.style.display = ok ? '' : 'none'; if (ok) shown++;
+      });
+      g.style.display = shown ? '' : 'none';
+    });
+  }); });
+})();
+</script>
+{{- end -}}
