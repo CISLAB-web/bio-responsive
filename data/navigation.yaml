@@ -1,0 +1,28 @@
+# 顶部导航菜单（CMS → Site settings → Navigation menu 可编辑）
+# 列表顺序 = 显示顺序；有 children 的项目显示为下拉菜单（此时自身的 url 不使用）。
+# url：站内页面写路径（如 research/、people/），外部网站写完整地址（https://...，会在新标签页打开）。
+main:
+  - name: Home
+    url: /
+  - name: Research
+    url: research/
+  - name: About us
+    children:
+      - name: Professor
+        url: author/younggeun-choi/
+      - name: Members
+        url: people/
+  - name: Awards
+    url: awards/
+  - name: Project
+    url: project/
+  - name: Publications
+    url: publication/
+  - name: More
+    children:
+      - name: Contact
+        url: contact/
+      - name: Events
+        url: event/
+      - name: News
+        url: post/

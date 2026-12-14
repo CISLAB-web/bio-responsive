@@ -1,0 +1,6 @@
+{{/* CIS Lab 覆盖：网站图标（浏览器标签页 favicon）文件名来自 data/site_header.yaml，默认 assets/media/icon.png */}}
+{{/* Input: size (int)    Output: resource (obj) */}}
+{{ $h := site.Data.site_header | default dict }}
+{{ $name := strings.TrimPrefix "media/" (strings.TrimPrefix "/" ($h.icon | default "icon.png")) }}
+{{ $icon := resources.Get (path.Join "media" $name) | default (resources.GetMatch "media/icon.png") }}
+{{ return $icon.Fill (printf "%sx%s Center" (string .) (string .)) }}

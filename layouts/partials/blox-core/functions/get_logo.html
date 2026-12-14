@@ -1,0 +1,16 @@
+{{/* CIS Lab 覆盖：Logo 文件名来自 data/site_header.yaml（CMS → Site settings → Header & logo），默认 assets/media/logo.png */}}
+{{/* Inputs: constraint: max_height/fit (str); size (int)    Output: resource (obj) */}}
+{{ $h := site.Data.site_header | default dict }}
+{{ $name := strings.TrimPrefix "/" ($h.logo | default "logo.png") }}
+{{ $name = strings.TrimPrefix "media/" $name }}
+{{ $logo := resources.Get (path.Join "media" $name) | default (resources.Get "media/logo.png") | default (resources.Get "media/logo.svg") }}
+{{ $size := $h.logo_height | default .size }}
+{{ $out := $logo }}
+{{ if and $logo (in (slice "png" "jpeg" "webp") $logo.MediaType.SubType) }}
+  {{ if eq .constraint "max_height" }}
+    {{ $out = $logo.Resize (printf "x%s" (string $size)) }}
+  {{ else }}
+    {{ $out = $logo.Fit (printf "%sx%s" (string .size) (string .size)) }}
+  {{ end }}
+{{ end }}
+{{ return $out }}
