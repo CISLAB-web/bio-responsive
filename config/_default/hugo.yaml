@@ -62,3 +62,7 @@ security:
   _merge: deep
 sitemap:
   _merge: deep
+
+# NAS 部署时 hugo --watch 会一直监视 assets/；不让 Hugo 每次构建都重写 assets/jsconfig.json，否则会触发无限重新构建
+build:
+  noJSConfigInAssets: true
