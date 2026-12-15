@@ -3,8 +3,6 @@
 # config.yml?v= 숫자를 1 올려 브라우저 캐시를 갱신하세요.
 # 페이지 블록 정의(sections)는 한 번만 정의되고 YAML 앵커(&id)로 여러 페이지에서 재사용됩니다.
 backend:
-  # NAS 자체 호스팅: 같은 사이트의 /cms-7f3a/api/v1 (decap-server, Nginx 로그인 보호)을 통해 NAS의 파일을 직접 읽고 씁니다.
-  # 저장할 때마다 NAS 로컬 git 에 기록이 남습니다.
   name: proxy
   proxy_url: /cms-7f3a/api/v1
   branch: main
@@ -1704,6 +1702,78 @@ collections:
     format: yaml-frontmatter
     fields: *id009
   description: 메인 페이지와 Research / Contact / Members / Professor 페이지의 내용을 편집합니다.
+- name: custom_pages
+  label: 자유 페이지 (Custom pages)
+  label_singular: 자유 페이지
+  description: '필요한 페이지를 직접 새로 만듭니다 (예: 회의실 예약 안내, 공지, FAQ). 만든 페이지를 상단 메뉴에 넣으려면 "사이트 설정 → 상단 메뉴"에서 항목을 추가하고 링크 주소에 이 페이지의 주소를 입력하세요.'
+  folder: content/pages
+  create: true
+  slug: '{{fields.slug}}'
+  path: '{{slug}}/index'
+  media_folder: ''
+  public_folder: ''
+  summary: '{{title}}  —  /{{slug}}/'
+  fields:
+  - label: 페이지 제목
+    name: title
+    widget: string
+    hint: '페이지 맨 위에 크게 표시됩니다 (예: Meeting Room Reservation).'
+  - label: 페이지 주소
+    name: slug
+    widget: string
+    pattern:
+    - ^[a-z0-9]+(-[a-z0-9]+)*$
+    - '영문 소문자, 숫자, 하이픈(-)만 사용할 수 있습니다 (예: order, meeting-room).'
+    hint: '영문 소문자, 숫자, 하이픈(-)만 사용합니다 (예: order, meeting-room). 페이지 주소가 /주소/ 가 됩니다. 상단 메뉴에 연결하려면 "사이트 설정 → 상단 메뉴"에서 링크 주소에 "주소/" (예: order/) 를 입력하세요. research, people, contact, project, publication, post, event, awards, author 등 이미 있는 주소는 사용하지 마세요. 처음 만든 뒤에는 가능하면 바꾸지 마세요 (바꾸면 메뉴 링크도 함께 수정해야 합니다).'
+  - label: 소개 문장
+    name: subtitle
+    widget: string
+    required: false
+    hint: 제목 아래에 회색 글씨로 표시되는 한두 문장입니다. 비워 두어도 됩니다.
+  - label: 대표 이미지
+    name: image
+    widget: object
+    required: false
+    collapsed: true
+    hint: 제목 아래에 넓게 표시되는 이미지입니다. 필요 없으면 비워 두세요.
+    fields:
+    - label: 이미지 파일
+      name: filename
+      widget: image
+      required: false
+      hint: 이미지를 업로드하거나 선택하세요. 휴대폰 사진도 방향이 자동으로 맞춰집니다.
+    - label: 이미지 설명 (캡션)
+      name: caption
+      widget: string
+      required: false
+      hint: 이미지 아래에 표시되는 설명입니다.
+    - label: 대체 텍스트
+      name: alt_text
+      widget: string
+      required: false
+      hint: 화면 낭독기가 읽어 주는 이미지 설명입니다.
+  - label: 본문
+    name: body
+    widget: markdown
+    required: false
+    hint: '"Rich Text" 모드에서는 워드처럼 제목, 굵게, 목록, 링크, 이미지, 표를 넣을 수 있습니다. 구글 캘린더 / 구글 폼 같은 외부 예약 화면을 넣으려면 "마크다운" 모드로 바꾼 뒤 공유 받은 <iframe ...> 코드를 그대로 붙여 넣으세요. "## 제목" 은 파란 밑줄이 있는 소제목으로 표시됩니다.'
+  - label: 게시일
+    name: date
+    widget: datetime
+    required: false
+    hint: 페이지를 만든 날짜입니다. 보통 그대로 두면 됩니다.
+  - label: 마지막 수정일 표시
+    name: show_updated
+    widget: boolean
+    required: false
+    default: false
+    hint: '켜면 페이지 맨 아래에 "Last updated: 날짜"가 표시됩니다 (게시일 기준).'
+  - label: 임시 저장 (비공개)
+    name: draft
+    widget: boolean
+    required: false
+    default: false
+    hint: 켜 두면 사이트에 공개되지 않습니다. 작성 중인 페이지에 사용하세요. 메뉴에 이미 연결해 두었다면 메뉴를 눌렀을 때 404가 표시되니 주의하세요.
 - name: settings
   label: 사이트 설정 (Site settings)
   editor:

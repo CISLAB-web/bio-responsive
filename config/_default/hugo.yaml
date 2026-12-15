@@ -33,6 +33,8 @@ permalinks:
   tags: '/tag/:slug/'
   categories: '/category/:slug/'
   publication_types: '/publication-type/:slug/'
+  # 后台「자유 페이지」新建的页面：直接用页面里填写的“주소(slug)”作为网址，例如 /order/
+  pages: '/:slug/'
 disableAliases: true
 outputs:
   home: [HTML, RSS, JSON, WebAppManifest, headers, redirects]

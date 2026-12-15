@@ -1,0 +1,48 @@
+{{- define "main" -}}
+{{/*
+  自由页面（CMS → 자유 페이지）：标题 + 简介 + 可选的顶部图片 + 正文（Markdown / HTML）。
+  内容来自 content/pages/<주소>/index.md，网址为 /<주소>/。
+*/}}
+{{ $page := . }}
+{{ partial "lab_editorial_css.html" . }}
+<style>
+  .fp-head { margin-bottom: 28px; }
+  .fp-head h1 { margin-bottom: 10px; }
+  .fp-fig { margin: 8px 0 32px; }
+  .fp-fig img { display: block; width: 100%; height: auto; border-radius: 2px; }
+  .fp-fig figcaption { font-size: .86rem; color: var(--ed-muted); margin-top: 8px; }
+  .fp-body { font-size: 1.04rem; line-height: 1.8; }
+  .fp-body h2 { font-size: 1.45rem; margin: 44px 0 14px; padding-bottom: 0; border: 0; position: relative; padding-bottom: 12px; }
+  .fp-body h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 48px; height: 3px; border-radius: 2px; background: var(--ed-accent); }
+  .fp-body h3 { font-size: 1.2rem; margin: 30px 0 10px; }
+  .fp-body p, .fp-body ul, .fp-body ol { margin: 0 0 16px; }
+  .fp-body img { max-width: 100%; height: auto; }
+  .fp-body table { width: 100%; border-collapse: collapse; margin: 8px 0 24px; font-size: .95rem; }
+  .fp-body th, .fp-body td { border-bottom: 1px solid var(--ed-rule); padding: 10px 12px; text-align: left; vertical-align: top; }
+  .fp-body th { font-weight: 600; border-bottom: 2px solid var(--ed-ink); }
+  .fp-body blockquote { margin: 0 0 18px; padding: 12px 18px; background: rgba(11,58,126,.05); border-left: 3px solid var(--ed-accent); color: inherit; }
+  .fp-body iframe { width: 100%; min-height: 480px; border: 1px solid var(--ed-rule); }
+  .fp-body a.btn, .fp-body .button { display: inline-block; padding: 10px 18px; background: #0b3a7e; color: #fff; text-decoration: none; font-weight: 600; }
+  .fp-meta { margin-top: 48px; font-size: .85rem; color: var(--ed-muted); }
+</style>
+
+<article class="ed">
+  <header class="fp-head">
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.subtitle }}<p class="ed-lede">{{ . | markdownify }}</p>{{ end }}
+  </header>
+
+  {{ $img := partial "blox-core/functions/get_featured_image.html" . }}
+  {{ with $img }}
+  {{ $src := . }}{{ if and (in (slice "jpeg" "png" "webp") .MediaType.SubType) (gt .Width 1600) }}{{ $src = .Resize "1600x webp q85" }}{{ end }}
+  <figure class="fp-fig">
+    <img src="{{ $src.RelPermalink }}" alt="{{ $page.Params.image.alt_text | default $page.Title }}">
+    {{ with $page.Params.image.caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+  </figure>
+  {{ end }}
+
+  <div class="fp-body article-style">{{ .Content }}</div>
+
+  {{ if .Params.show_updated }}<p class="fp-meta">Last updated: {{ .Lastmod.Format "2006-01-02" }}</p>{{ end }}
+</article>
+{{- end -}}
