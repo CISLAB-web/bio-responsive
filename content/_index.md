@@ -32,7 +32,7 @@ sections:
           icon: graduation-cap
           icon_pack: fas
           text: Join Us
-          url: ../bio-responsive/contact/
+          url: contact/
           
       - title: Computational Interactive System (CIS) Lab
         content: 'Join us and shape the future of interactive AI'
@@ -48,7 +48,7 @@ sections:
           icon: graduation-cap
           icon_pack: fas
           text: Join Us
-          url: ../bio-responsive/contact/
+          url: contact/
       
       - title: "ITRC Talent Cultivation Conference"
         content: "Award Winner at the ITRC Talent Cultivation Conference"

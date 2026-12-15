@@ -4,8 +4,8 @@
 # This file is formatted using YAML syntax - learn more at https://learnxinyminutes.com/docs/yaml/
 
 title: DKU CIS LAB # Website name
-baseURL: 'https://cislab-web.github.io/bio-responsive/' # Website URL
-#baseURL: 'https://cislab-web.github.io/cis/' # Website URL
+# 网站地址。NAS 部署时由 docker-compose（compose.yaml 里的 BASE_URL）在构建时传入并覆盖这里的值。
+baseURL: 'http://localhost:8080/'
 
 ############################
 ## LANGUAGE

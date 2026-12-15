@@ -3,15 +3,12 @@
 # config.yml?v= 숫자를 1 올려 브라우저 캐시를 갱신하세요.
 # 페이지 블록 정의(sections)는 한 번만 정의되고 YAML 앵커(&id)로 여러 페이지에서 재사용됩니다.
 backend:
+  # NAS 자체 호스팅: 같은 사이트의 /api/v1 (decap-server, Nginx 로그인 보호)을 통해 NAS의 파일을 직접 읽고 씁니다.
+  # 저장할 때마다 NAS 로컬 git 에 기록이 남습니다.
+  name: proxy
+  proxy_url: /api/v1
   branch: main
-  name: git-gateway
-  squash_merges: true
 locale: ko
-local_backend:
-  url: http://localhost:8081/api/v1
-  allowed_hosts:
-  - localhost:1313
-  - 127.0.0.1:1313
 media_folder: assets/media
 public_folder: /media
 collections:
